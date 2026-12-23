@@ -29,7 +29,6 @@ export const IconaProfilo = icona(
     <path d="M4.500 20.500c1-3.700 4-5.500 7.500-5.500s6.500 1.800 7.500 5.500" />
   </>,
 );
-export const IconaAccedi = icona(<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M4 12h11m0 0-4-4m4 4-4 4" />);
 export const IconaFoto = icona(
   <>
     <path d="M4 8.500A1.500 1.500 0 0 1 5.500 7H8l1.500-2.500h5L16 7h2.500A1.500 1.500 0 0 1 20 8.500v9a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 17.500v-9Z" />
@@ -39,3 +38,5 @@ export const IconaFoto = icona(
 export const IconaChiudi = icona(<path d="m6 6 12 12M18 6 6 18" />);
 export const IconaFreccia = icona(<path d="m6 9 6 6 6-6" />);
 export const IconaCerca = icona(<path d="M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13Zm4.700-1.800L20 20" />);
+export const IconaPiu = icona(<path d="M12 6v12M6 12h12" />);
+export const IconaMeno = icona(<path d="M6 12h12" />);

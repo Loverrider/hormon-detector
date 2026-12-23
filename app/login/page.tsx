@@ -1,21 +1,28 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { Accesso } from "@/components/accesso";
-import { Marchio } from "@/components/marchio";
+import { Ingresso, type Esempio } from "@/components/ingresso";
+import { FOODS, leggiTesto } from "@/lib/foods";
+import { analizza } from "@/lib/engine";
+import { dopoAccesso } from "@/lib/percorsi";
 import { utente } from "@/lib/supabase";
 
-export const metadata: Metadata = { title: "Accedi" };
+export const metadata: Metadata = {
+  title: { absolute: "Hormon Detector: l’analisi dei pasti che ti si legge in faccia" },
+};
+
+/** Tre pasti veri, calcolati qui dallo stesso motore dell'app: al browser arrivano solo i risultati. */
+const ESEMPI: Esempio[] = [
+  { nome: "Ramen e cola", testo: "ramen e una lattina di cola" },
+  { nome: "Carbonara", testo: "carbonara" },
+  { nome: "Salmone e riso", testo: "salmone, riso integrale, spinaci, olio" },
+].map(({ nome, testo }) => {
+  const a = analizza(leggiTesto(testo)!.nutrienti, "cena");
+  return { nome, punteggio: a.punteggio, valori: Object.fromEntries(a.aree.map((x) => [x.id, x.valore])) };
+});
 
 export default async function Login({ searchParams }: PageProps<"/login">) {
-  if (await utente()) redirect("/app");
-  const { nuovo } = await searchParams;
-  return (
-    <main className="mx-auto max-w-6xl px-5 sm:px-8">
-      <Marchio />
-      <div className="entra mx-auto max-w-sm pt-4 sm:pt-12">
-        <h1 className="mb-6 text-4xl">Il tuo diario</h1>
-        <Accesso key={String(nuovo)} nuovo={nuovo === "1"} />
-      </div>
-    </main>
-  );
+  const { nuovo, da } = await searchParams;
+  const dopo = dopoAccesso(da);
+  if (await utente()) redirect(dopo);
+  return <Ingresso esempi={ESEMPI} cibi={FOODS.length} nuovo={nuovo === "1"} da={dopo} />;
 }

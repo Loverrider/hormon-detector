@@ -1,10 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { type CSSProperties, useId } from "react";
 import { num } from "@/lib/colore";
 import type { Suggerimento } from "@/lib/engine";
 import { type Nutrients, sanitize } from "@/lib/nutrients";
-import { IconaFreccia } from "./icone";
 
 const CURSORI = [
   { key: "salt", nome: "Sale", unit: "g", max: 10, step: 0.1 },
@@ -35,29 +34,17 @@ export function Cambia({
   n,
   setN,
   sugg,
-  prima,
-  dopo,
-  children,
 }: {
   originale: Nutrients;
   n: Nutrients;
   setN: (n: Nutrients) => void;
   sugg: Suggerimento[];
-  prima: number;
-  dopo: number;
-  children: ReactNode;
 }) {
+  const id = useId();
   return (
     <section>
-      <div className="mb-3 flex items-baseline justify-between gap-4">
-        <h2 className="text-3xl">Cosa cambiare</h2>
-        {n !== originale && (
-          <p className="text-xl font-bold tabular-nums" role="status">
-            {prima} <span className="text-testo-3">→</span> {dopo}
-          </p>
-        )}
-      </div>
-      {sugg.length === 0 && <p className="text-testo-2">Niente di importante, va bene così.</p>}
+      <h2 className="mb-3 text-3xl sm:text-4xl">Cosa cambiare</h2>
+      {sugg.length === 0 && <p className="text-testo-2">Niente di importante: questo pasto va bene così.</p>}
       <ul className="divide-y divide-filo">
         {sugg.map((s) => {
           const attivo = n === s.dopo;
@@ -67,13 +54,13 @@ export function Cambia({
                 type="button"
                 aria-pressed={attivo}
                 onClick={() => setN(attivo ? originale : s.dopo)}
-                className="group grid w-full grid-cols-[1fr_auto] items-center gap-4 rounded-xl py-3 text-left"
+                className="group grid w-full grid-cols-[1fr_auto] items-center gap-4 rounded-xl py-3.5 text-left"
               >
                 <span>
                   <span className="block leading-snug font-semibold">{s.titolo}</span>
                   <span className="block leading-snug text-testo-2">{s.dettaglio}</span>
                 </span>
-                <span className="grid min-w-14 place-items-center rounded-full bg-piano-2 px-3 py-1.5 font-bold tabular-nums transition-colors group-hover:bg-[#2e2e33] group-aria-pressed:bg-testo group-aria-pressed:text-nero">
+                <span className="grid min-h-11 min-w-16 place-items-center rounded-full bg-white/10 px-3 text-lg font-bold font-stretch-[112%] tabular-nums transition-colors group-hover:bg-white/16 group-aria-pressed:bg-testo group-aria-pressed:text-nero">
                   +{s.delta}
                 </span>
               </button>
@@ -81,39 +68,35 @@ export function Cambia({
           );
         })}
       </ul>
-      <details className="mt-2 border-t border-filo">
-        <summary className="flex min-h-14 items-center justify-between gap-4 font-semibold">
-          Regola le quantità
-          <IconaFreccia className="freccia size-5" />
-        </summary>
-        <div className="grid gap-x-12 pb-4 sm:grid-cols-2">
-          {CURSORI.map(({ key, nome, unit, max, step }) => {
-            const tetto = Math.max(max, Math.ceil(originale[key]));
-            const v = n[key];
-            return (
-              <label key={key} className="block pt-2">
-                <span className="flex justify-between gap-4">
-                  <span>{nome}</span>
-                  <span className="font-semibold tabular-nums">
-                    {num(v, step < 1 ? 1 : 0)} {unit}
-                  </span>
+      <div className="piano mt-6 grid gap-x-12 gap-y-1 px-5 pt-5 pb-3 sm:grid-cols-2 sm:px-7">
+        <h3 className="mb-1 text-lg sm:col-span-2">Regola le quantità</h3>
+        {/* L'alcol si può solo togliere: se nel pasto non c'è, il cursore non compare. */}
+        {CURSORI.filter((c) => c.key !== "alcohol" || originale.alcohol >= 1).map(({ key, nome, unit, max, step }) => {
+          const tetto = Math.max(max, Math.ceil(originale[key]));
+          const v = n[key];
+          return (
+            <div key={key}>
+              <div className="flex justify-between gap-4">
+                <label htmlFor={`${id}-${key}`}>{nome}</label>
+                <span className="font-semibold tabular-nums" aria-hidden>
+                  {num(v, step < 1 ? 1 : 0)} {unit}
                 </span>
-                <input
-                  type="range"
-                  min={0}
-                  max={tetto}
-                  step={step}
-                  value={v}
-                  onChange={(e) => setN(modifica(n, key, Number(e.target.value)))}
-                  aria-valuetext={`${num(v, 1)} ${unit}`}
-                  style={{ "--pieno": `${(v / tetto) * 100}%` } as React.CSSProperties}
-                />
-              </label>
-            );
-          })}
-        </div>
-      </details>
-      {children}
+              </div>
+              <input
+                id={`${id}-${key}`}
+                type="range"
+                min={0}
+                max={tetto}
+                step={step}
+                value={v}
+                onChange={(e) => setN(modifica(n, key, Number(e.target.value)))}
+                aria-valuetext={`${num(v, 1)} ${unit}`}
+                style={{ "--pieno": `${(v / tetto) * 100}%` } as CSSProperties}
+              />
+            </div>
+          );
+        })}
+      </div>
     </section>
   );
 }

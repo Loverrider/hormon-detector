@@ -29,7 +29,8 @@ describe("lettura del testo", () => {
     expect(leggiTesto("latte di soia")!.voci.map((v) => v.nome)).toEqual(["Bevanda vegetale"]);
     expect(leggiTesto("pasta al pomodoro")!.voci).toHaveLength(1);
     expect(leggiTesto("penne al ragù")!.voci).toEqual([{ nome: "Pasta al ragù", grammi: 320 }]);
-    expect(leggiTesto("pasta e fagioli")!.voci).toHaveLength(2);
+    // Ora è un piatto dell'archivio, non più pasta asciutta con fagioli a parte.
+    expect(leggiTesto("pasta e fagioli")!.voci).toEqual([{ nome: "Pasta e fagioli", grammi: 350 }]);
     expect(leggiTesto("pasta riso")!.voci).toHaveLength(2);
   });
   it("non trova alimenti dentro altre parole", () => {

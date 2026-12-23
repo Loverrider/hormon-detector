@@ -11,7 +11,7 @@ import { MOMENTO_LABEL, sanitize } from "@/lib/nutrients";
 import { db, type Pasto, profilo } from "@/lib/supabase";
 
 const FONTE: Record<Pasto["fonte"], string> = {
-  ai: "Stimati dall’AI",
+  ai: "Letti dall’AI",
   archivio: "Letti dall’archivio, con porzioni medie",
   manuale: "Calcolato solo dalle quantità inserite",
 };
@@ -35,7 +35,7 @@ export default async function PaginaPasto({ params }: PageProps<"/app/pasto/[id]
   const { commento, consigli, sicurezza } = p.note;
 
   return (
-    <main className="pt-4 sm:pt-8">
+    <main id="contenuto" className="pt-2 sm:pt-4">
       <Risultato
         // Dopo una correzione l'id resta lo stesso: la chiave fa ripartire il simulatore dai valori nuovi.
         key={JSON.stringify(p.nutrienti)}
@@ -50,7 +50,7 @@ export default async function PaginaPasto({ params }: PageProps<"/app/pasto/[id]
           <>
               {(commento || consigli?.length) && (
                 <section>
-                  <h2 className="text-3xl">Su questo piatto</h2>
+                  <h2 className="text-3xl sm:text-4xl">Su questo piatto</h2>
                   {commento && <p className="mt-3">{commento}</p>}
                   {consigli && consigli.length > 0 && (
                     <ul className="mt-3 grid list-disc gap-2 pl-5 text-testo-2 marker:text-testo-3">
@@ -62,7 +62,7 @@ export default async function PaginaPasto({ params }: PageProps<"/app/pasto/[id]
                 </section>
               )}
               <section>
-                <h2 className="text-3xl">Alimenti</h2>
+                <h2 className="text-3xl sm:text-4xl">Alimenti</h2>
                 <p className="mt-2 text-testo-2">
                   {FONTE[p.fonte]}
                   {sicurezza && `, ${SICUREZZA[sicurezza]}`}.

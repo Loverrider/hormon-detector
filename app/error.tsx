@@ -2,10 +2,10 @@
 
 export default function Errore({ retry }: { retry: () => void }) {
   return (
-    <main className="grid min-h-dvh place-items-center px-5 text-center">
+    <main id="contenuto" className="pagina grid place-items-center px-5 text-center">
       <div>
-        <h1 className="text-4xl">Qualcosa non va</h1>
-        <p className="mt-3 text-testo-2">I tuoi pasti sono salvi.</p>
+        <h1 className="text-4xl sm:text-5xl">Questa pagina non si è aperta</h1>
+        <p className="mt-4 text-testo-2">I tuoi pasti salvati sono al loro posto.</p>
         <button type="button" className="btn btn-pieno mt-7" onClick={() => retry()}>
           Riprova
         </button>

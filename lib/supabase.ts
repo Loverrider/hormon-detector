@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import type { Sesso } from "./engine";
 import type { Momento, Nutrients } from "./nutrients";
+import { conScadenza } from "./scadenza";
 
 export const configurato = () =>
   Boolean(process.env.SUPABASE_URL && process.env.SUPABASE_PUBLISHABLE_KEY);
@@ -20,6 +21,7 @@ export const cookieOptions = {
 export async function db() {
   const store = await cookies();
   return createServerClient(process.env.SUPABASE_URL!, process.env.SUPABASE_PUBLISHABLE_KEY!, {
+    global: { fetch: conScadenza },
     cookieOptions,
     cookies: {
       getAll: () => store.getAll(),
@@ -38,6 +40,8 @@ export async function db() {
 export type Utente = { id: string; email: string; condiviso: boolean };
 
 export const utente = cache(async (): Promise<Utente | null> => {
+  // Prima di tutto i cookie: così una pagina riservata non può mai diventare un file statico.
+  await cookies();
   if (!configurato()) return null;
   const { data } = await (await db()).auth.getClaims();
   const c = data?.claims;

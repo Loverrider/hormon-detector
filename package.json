@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run lib",
+    "test:accesso": "node --test e2e/accesso.test.mjs",
+    "prova": "node e2e/prova.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",

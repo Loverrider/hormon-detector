@@ -22,7 +22,7 @@ export function RighePasti({ pasti, profilo }: { pasti: PastoBreve[]; profilo: P
             </span>
             {p.miniatura && (
               // eslint-disable-next-line @next/next/no-img-element -- miniatura salvata come data URL
-              <img src={p.miniatura} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
+              <img src={p.miniatura} alt="" width={48} height={48} className="size-12 shrink-0 rounded-xl object-cover" />
             )}
           </Link>
         </li>

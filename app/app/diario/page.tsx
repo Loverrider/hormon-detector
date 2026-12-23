@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { GraficoDiario } from "@/components/grafico-diario";
 import { type PastoBreve, RighePasti } from "@/components/righe-pasti";
-import { type Forma, Riga, Righe } from "@/components/riga";
-import { AREA_ORDER, AREAS, HORMONE_ORDER, HORMONES, testoArea, testoOrmone } from "@/lib/content";
+import { Riga, RigaOrmone, Righe } from "@/components/riga";
+import { conSegno } from "@/lib/colore";
+import { AREA_ORDER, AREAS, HORMONE_ORDER, HORMONES, testoArea } from "@/lib/content";
 import { giorno, nomeGiorno, ultimiGiorni } from "@/lib/date";
-import { analizza, type HormoneResult } from "@/lib/engine";
+import { analizza, giudizioPunteggio, type HormoneResult } from "@/lib/engine";
 import { db, type Pasto, profilo } from "@/lib/supabase";
 
 export const metadata: Metadata = { title: "Diario" };
@@ -37,9 +38,12 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
 
   if (!pasti?.length && pagina === 1) {
     return (
-      <main className="entra pt-4 sm:pt-8">
+      <main id="contenuto" className="pt-2 sm:pt-4">
         <h1 className="text-4xl sm:text-5xl">Il diario è vuoto</h1>
-        <Link href="/app" className="btn btn-pieno mt-6">
+        <p className="mt-4 max-w-md text-lg text-testo-2">
+          Ogni pasto che analizzi finisce qui, con il voto e l’andamento di 14 giorni.
+        </p>
+        <Link href="/app" className="btn btn-pieno mt-7">
           Analizza un pasto
         </Link>
       </main>
@@ -57,6 +61,7 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
       giorno: g,
       nome: nomeGiorno(g),
       corto: String(Number(g.slice(8))),
+      lettera: "DLMMGVS"[new Date(`${g}T12:00:00Z`).getUTCDay()],
       pasti: l.length,
       kcal: l.reduce((s, x) => s + x.kcal, 0),
       punteggio: l.length ? media(l.map((x) => x.a.punteggio)) : null,
@@ -64,7 +69,9 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
   });
 
   const settimana = analisi.filter((x) => giorni.slice(-7).includes(x.giorno));
-  const forma = (v: number): Forma => (v >= 12 ? "piu" : v <= -12 ? "meno" : "stabile");
+  const precedente = analisi.filter((x) => giorni.slice(0, 7).includes(x.giorno));
+  const voto = media(settimana.map((x) => x.a.punteggio));
+  const scarto = voto - media(precedente.map((x) => x.a.punteggio));
   const livello = (v: number, id: HormoneResult["id"]): HormoneResult["livello"] =>
     Math.abs(v) < 12 ? "stabile" : id === "igf1" || v * HORMONES[id].verso > 0 ? "su" : "giu";
   // Solo quello che si è mosso davvero, al massimo tre per lato.
@@ -91,19 +98,35 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
   const altre = (count ?? 0) > pagina * PER_PAGINA;
 
   return (
-    <main className="entra grid grid-cols-1 gap-14 pt-4 sm:pt-8">
-      <h1 className="-mb-6 text-4xl sm:text-5xl">Diario</h1>
+    <main id="contenuto" className="grid grid-cols-1 gap-14 pt-2 sm:pt-4">
+      <div className="-mb-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-6">
+        <h1 className="text-4xl sm:text-5xl">Diario</h1>
+        {pagina === 1 && settimana.length > 0 && (
+          <p className="flex items-end gap-4">
+            <span className="cifra text-7xl tabular-nums sm:text-8xl">{voto}</span>
+            <span className="leading-snug">
+              <span className="block text-lg font-bold font-stretch-[118%]">{giudizioPunteggio(voto)}</span>
+              <span className="block text-testo-2">Media degli ultimi 7 giorni</span>
+              {precedente.length > 0 && (
+                <span className="block text-testo-2">
+                  {scarto === 0 ? "Uguale ai 7 giorni prima" : `${conSegno(scarto)} sui 7 giorni prima`}
+                </span>
+              )}
+            </span>
+          </p>
+        )}
+      </div>
 
-      {pagina === 1 && perGiorno.filter((g) => g.pasti).length > 1 && (
+      {pagina === 1 && (
         <section>
-          <h2 className="mb-2 text-3xl">Ultimi 14 giorni</h2>
+          <h2 className="sr-only">Ultimi 14 giorni</h2>
           <GraficoDiario giorni={perGiorno} />
         </section>
       )}
 
       {pagina === 1 && pocaEnergia && (
         <section>
-          <h2 className="text-3xl">Stai mangiando abbastanza?</h2>
+          <h2 className="text-3xl sm:text-4xl">Stai mangiando abbastanza?</h2>
           <p className="mt-3 max-w-2xl">
             I pasti di questa settimana danno poca energia. Così scendono testosterone e T3, e i muscoli non crescono.
             Se il rapporto con il cibo ti pesa, parlane con un medico o con una persona di fiducia.
@@ -113,14 +136,14 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
 
       {pagina === 1 && settimana.length > 0 && (
         <section>
-          <h2 className="mb-4 text-3xl">Questa settimana</h2>
+          <h2 className="mb-4 text-3xl sm:text-4xl">Questa settimana</h2>
           <div className="grid gap-x-16 gap-y-8 lg:grid-cols-2">
             <div>
-              <h3 className="mb-1 text-lg text-testo-2">Ormoni</h3>
+              <h3 className="mb-1 text-lg text-testo-2">Ormoni che si sono mossi di più</h3>
               {ormoni.length === 0 && <p>Quasi fermi.</p>}
               <Righe>
                 {ormoni.map((o) => (
-                  <Riga key={o.id} forma={o.livello} valore={o.valore} nome={HORMONES[o.id].nome} testo={testoOrmone(o)} />
+                  <RigaOrmone key={o.id} o={o} />
                 ))}
               </Righe>
             </div>
@@ -128,7 +151,7 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
               <h3 className="mb-1 text-lg text-testo-2">Aspetto</h3>
               <Righe>
                 {aree.map((a) => (
-                  <Riga key={a.id} forma={forma(a.valore)} valore={a.valore} nome={AREAS[a.id].nome} testo={testoArea(a.id, a.valore)} />
+                  <Riga key={a.id} valore={a.valore} nome={AREAS[a.id].nome} testo={testoArea(a.id, a.valore)} />
                 ))}
               </Righe>
             </div>
@@ -136,10 +159,10 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
         </section>
       )}
 
-      <section className="grid gap-8">
+      <section className="grid grid-cols-1 gap-8">
         {[...gruppi].map(([g, l]) => (
           <div key={g}>
-            <h2 className="mb-1 text-2xl">{nomeGiorno(g)}</h2>
+            <h2 className="mb-1 text-2xl sm:text-3xl">{nomeGiorno(g)}</h2>
             <RighePasti pasti={l} profilo={p} />
           </div>
         ))}
@@ -160,6 +183,9 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
           )}
         </nav>
       )}
+      <p className="text-[0.9375rem] text-testo-3">
+        Stime da studi pubblicati, non misure né consigli medici.
+      </p>
     </main>
   );
 }

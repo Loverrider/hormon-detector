@@ -1,74 +1,95 @@
 import type { ReactNode } from "react";
 import { colore, conSegno } from "@/lib/colore";
-import type { Causa } from "@/lib/engine";
+import { HORMONES, testoOrmone } from "@/lib/content";
+import type { Causa, HormoneResult } from "@/lib/engine";
 import { IconaFreccia } from "./icone";
 
 const FORME = {
   su: "M12 19V5m0 0-6 6m6-6 6 6",
   giu: "M12 5v14m0 0 6-6m-6 6-6-6",
   stabile: "M7 9h10M7 15h10",
-  piu: "M12 6v12M6 12h12",
-  meno: "M6 12h12",
 } as const;
 export type Forma = keyof typeof FORME;
+const DICE: Record<Forma, string> = { su: "sale", giu: "scende", stabile: "fermo" };
 
-/** Il segno grande a inizio riga: la forma dice dove va, il colore se ti conviene. */
+/** La freccia dice dove va l'ormone, il colore se ti conviene. */
 export function Segno({ forma, valore, className = "size-9" }: { forma: Forma; valore: number; className?: string }) {
   return (
     <span
-      className={`grid shrink-0 place-items-center rounded-full text-nero transition-colors duration-500 ${className}`}
+      className={`scorre grid shrink-0 place-items-center rounded-full text-nero transition-colors duration-500 ${className}`}
       style={{ background: colore(valore) }}
-      aria-hidden
     >
-      <svg viewBox="0 0 24 24" className="size-3/5" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" className="size-3/5" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d={FORME[forma]} />
       </svg>
+      <span className="sr-only">{DICE[forma]}</span>
     </span>
   );
 }
 
-/** Riga come nelle app che leggono le etichette: segno, nome, effetto. Il resto sta sotto il tocco. */
+/** Quanto pesa, da 0 a 100: la barra parte sempre da sinistra, il segno sta nel numero. */
+export function Misura({ valore, className = "w-20 sm:w-32" }: { valore: number; className?: string }) {
+  return (
+    <span className="flex items-center gap-3">
+      <span className={`relative h-1.5 overflow-hidden rounded-r-full bg-white/12 ${className}`} aria-hidden>
+        <span
+          className="scorre absolute inset-0 origin-left rounded-r-full transition-[scale,background-color] duration-500 ease-liquido"
+          style={{ background: colore(valore), scale: `${Math.max(0.02, Math.abs(valore) / 100)} 1` }}
+        />
+      </span>
+      <span className="w-9 text-right font-semibold tabular-nums">{conSegno(valore)}</span>
+    </span>
+  );
+}
+
+/** Riga con il dettaglio sotto al tocco. Senza figli resta una riga semplice. */
 export function Riga({
-  forma,
+  segno,
   valore,
   nome,
   testo,
-  destra,
   children,
 }: {
-  forma: Forma;
+  segno?: ReactNode;
   valore: number;
   nome: string;
   testo: string;
-  destra?: string;
   children?: ReactNode;
 }) {
   const testa = (
     <>
-      <Segno forma={forma} valore={valore} />
-      <span className="min-w-0">
+      {segno}
+      <span className="min-w-0 flex-1">
         <span className="block leading-snug font-semibold">{nome}</span>
         <span className="block leading-snug text-testo-2">{testo}</span>
       </span>
-      {destra ? <span className="text-right text-[0.9375rem] text-testo-3">{destra}</span> : <span />}
+      <Misura valore={valore} className="w-14 max-[23rem]:hidden sm:w-28" />
     </>
   );
-  const griglia = "grid grid-cols-[auto_1fr_auto_auto] items-center gap-x-3.5 py-3";
-  if (!children) return <li className={griglia}>{testa}</li>;
+  if (!children) return <li className="flex items-center gap-3.5 py-3">{testa}</li>;
   return (
     <li>
       <details>
-        <summary className={`${griglia} rounded-xl`}>
+        <summary className="flex items-center gap-3.5 rounded-xl py-3">
           {testa}
           <IconaFreccia className="freccia size-5" />
         </summary>
-        <div className="pt-1 pb-5 pl-[3.125rem]">{children}</div>
+        <div className={`pt-1 pb-6 ${segno ? "sm:pl-[3.125rem]" : ""}`}>{children}</div>
       </details>
     </li>
   );
 }
 
 export const Righe = ({ children }: { children: ReactNode }) => <ul className="divide-y divide-filo">{children}</ul>;
+
+/** Un ormone in una riga: freccia, nome, effetto, peso. */
+export function RigaOrmone({ o, children }: { o: Pick<HormoneResult, "id" | "valore" | "livello">; children?: ReactNode }) {
+  return (
+    <Riga segno={<Segno forma={o.livello} valore={o.valore} />} valore={o.valore} nome={HORMONES[o.id].nome} testo={testoOrmone(o)}>
+      {children}
+    </Riga>
+  );
+}
 
 export function Cause({ cause }: { cause: Causa[] }) {
   if (cause.length === 0) return <p className="text-testo-2">Niente in questo pasto lo muove.</p>;

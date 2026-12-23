@@ -5,11 +5,12 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { AREA_ORDER } from "@/lib/content";
+import { dopoAccesso } from "@/lib/percorsi";
 import { configurato, db, richiediUtente } from "@/lib/supabase";
 
 export type Stato = { errore?: string; ok?: string; email?: string } | null;
 
-const NON_ATTIVO = "Gli account non sono ancora attivi. Usa la prova nella home.";
+const NON_ATTIVO = "Gli account non sono attivi su questo server.";
 
 const credenziali = z.object({
   email: z.string().trim().toLowerCase().email("Scrivi un’email valida.").max(254),
@@ -35,7 +36,7 @@ export async function accedi(_: Stato, form: FormData): Promise<Stato> {
             : "Accesso non riuscito. Riprova fra poco.",
     };
   }
-  redirect("/app");
+  redirect(dopoAccesso(form.get("da")));
 }
 
 export async function registrati(_: Stato, form: FormData): Promise<Stato> {
@@ -81,7 +82,7 @@ export async function registrati(_: Stato, form: FormData): Promise<Stato> {
 
 export async function esci() {
   if (configurato()) await (await db()).auth.signOut({ scope: "local" });
-  redirect("/");
+  redirect("/login");
 }
 
 export async function eliminaPasto(id: string) {
@@ -138,5 +139,5 @@ export async function eliminaAccount(_: Stato, form: FormData): Promise<Stato> {
     return { errore: "Non sono riuscito a eliminare l’account. Riprova." };
   }
   await supabase.auth.signOut({ scope: "local" });
-  redirect("/");
+  redirect("/login");
 }

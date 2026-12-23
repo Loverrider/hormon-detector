@@ -15,9 +15,9 @@ const SESSI = [
 export function ModuloProfilo({ profilo }: { profilo: Profilo }) {
   const [stato, azione, attesa] = useActionState<Stato, FormData>(salvaProfilo, null);
   return (
-    <form action={azione} className="grid grid-cols-1 gap-7">
+    <form action={azione} className="grid grid-cols-1 gap-x-16 gap-y-10 sm:grid-cols-2">
       <fieldset>
-        <legend className="mb-3 text-lg font-semibold">Cosa conta di più nel punteggio</legend>
+        <legend className="mb-4 text-2xl font-bold font-stretch-[118%] tracking-tight sm:text-3xl">Cosa pesa di più nel voto</legend>
         <div className="flex flex-wrap gap-2">
           {AREA_ORDER.map((id) => (
             <label key={id} className="pillola">
@@ -34,9 +34,8 @@ export function ModuloProfilo({ profilo }: { profilo: Profilo }) {
         </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-3 text-lg font-semibold">
-          Sesso biologico <span className="font-normal text-testo-2">per testosterone ed estradiolo</span>
-        </legend>
+        <legend className="mb-4 text-2xl font-bold font-stretch-[118%] tracking-tight sm:text-3xl">Sesso biologico</legend>
+        <p className="mb-4 text-testo-2">Cambia il calcolo di testosterone ed estradiolo.</p>
         <div className="flex flex-wrap gap-2">
           {SESSI.map(([v, nome]) => (
             <label key={v} className="pillola">
@@ -46,10 +45,12 @@ export function ModuloProfilo({ profilo }: { profilo: Profilo }) {
           ))}
         </div>
       </fieldset>
-      <Esito stato={stato} />
-      <button className="btn btn-pieno justify-self-start" disabled={attesa}>
-        {attesa ? "Salvo" : "Salva"}
-      </button>
+      <div className="flex flex-wrap items-center gap-5 sm:col-span-2">
+        <button className="btn btn-pieno" disabled={attesa}>
+          {attesa ? "Salvo" : "Salva le preferenze"}
+        </button>
+        <Esito stato={stato} />
+      </div>
     </form>
   );
 }

@@ -1,25 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Hanken_Grotesk } from "next/font/google";
-import { Barra } from "@/components/barra";
-import { utente } from "@/lib/supabase";
+import { Mona_Sans } from "next/font/google";
 import "./globals.css";
 
-const testo = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-testo" });
+const mona = Mona_Sans({ subsets: ["latin"], axes: ["wdth"], variable: "--font-mona" });
 
 export const metadata: Metadata = {
   title: { default: "Hormon Detector", template: "%s · Hormon Detector" },
-  description: "Scrivi un pasto: vedi quali ormoni muove e cosa cambia su viso, pelle e muscoli.",
+  description: "Scrivi un pasto: vedi quali ormoni muove e cosa cambia su viso, pelle, capelli e muscoli.",
 };
 
-export const viewport: Viewport = { themeColor: "#0a0a0b", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#1b1c20", viewportFit: "cover" };
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="it" className={testo.variable}>
+    <html lang="it" className={mona.variable}>
       <body>
-        {/* La barra sta fuori dalla pagina: il suo vetro rifrange una copia di #pagina. */}
-        <div id="pagina">{children}</div>
-        <Barra utente={(await utente()) !== null} />
+        <a href="#contenuto" className="salta btn btn-pieno">
+          Vai al contenuto
+        </a>
+        {children}
       </body>
     </html>
   );

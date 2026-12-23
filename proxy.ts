@@ -1,16 +1,35 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { conScadenza } from "@/lib/scadenza";
 
-/** Rinnova la sessione e tiene fuori da /app chi non ha fatto l'accesso. */
+/** Le sole pagine che si aprono senza accesso. Tutto il resto è chiuso, comprese le pagine che verranno. */
+const APERTE = new Set(["/login", "/privacy"]);
+
+/** Rinnova la sessione e ferma chi non ha fatto l'accesso, prima che la pagina venga costruita. */
 export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const aperta = APERTE.has(pathname);
+
+  const ferma = () => {
+    if (pathname === "/api" || pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        { errore: "La sessione è scaduta. Accedi di nuovo." },
+        { status: 401, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    const login = new URL("/login", request.url);
+    if (pathname.startsWith("/app/")) login.searchParams.set("da", pathname + search);
+    // 303: qualunque cosa sia stata chiesta, si riparte con una lettura della pagina di accesso.
+    return NextResponse.redirect(login, 303);
+  };
+
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  const protetta = request.nextUrl.pathname.startsWith("/app");
-  const alLogin = () => NextResponse.redirect(new URL("/login", request.url));
-  if (!url || !key) return protetta ? alLogin() : NextResponse.next();
+  if (!url || !key) return aperta ? NextResponse.next() : ferma();
 
   let risposta = NextResponse.next({ request });
   const supabase = createServerClient(url, key, {
+    global: { fetch: conScadenza },
     cookieOptions: {
       httpOnly: true,
       sameSite: "lax",
@@ -29,15 +48,19 @@ export async function proxy(request: NextRequest) {
   });
 
   // Nessun codice fra createServerClient e getClaims: è qui che la sessione si rinnova.
-  const { data } = await supabase.auth.getClaims();
-  if (protetta && !data?.claims) {
-    const r = alLogin();
-    for (const c of risposta.cookies.getAll()) r.cookies.set(c);
-    return r;
-  }
-  return risposta;
+  // Se la verifica fallisce o va in errore, chi chiede resta fuori.
+  const dentro = await supabase.auth
+    .getClaims()
+    .then(({ data }) => Boolean(data?.claims?.sub))
+    .catch(() => false);
+  if (aperta || dentro) return risposta;
+
+  const stop = ferma();
+  for (const c of risposta.cookies.getAll()) stop.cookies.set(c);
+  return stop;
 }
 
 export const config = {
-  matcher: ["/app/:path*", "/login", "/ormoni", "/api/:path*"],
+  // Tutto, tranne i file del sito: codice, caratteri e le tre immagini fisse.
+  matcher: ["/((?!_next/|icon\\.svg$|volto\\.webp$|grana\\.png$).*)"],
 };

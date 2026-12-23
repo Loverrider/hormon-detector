@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Marchio } from "@/components/marchio";
 
 export const metadata: Metadata = { title: "Privacy" };
@@ -10,7 +11,7 @@ const SEZIONI = [
   },
   {
     t: "Chi legge i pasti",
-    p: "Quando analizzi un pasto, testo e foto vengono inviati a Claude, l’AI di Anthropic, attraverso Vercel. Non inviamo la tua email. Anthropic può conservare le richieste fino a 30 giorni per motivi di sicurezza. Non fotografare persone o documenti.",
+    p: "Se scrivi cibi che l’archivio conosce, il pasto non esce dal nostro server. Se aggiungi una foto, o parole che l’archivio non conosce, testo e foto vengono inviati a Claude, l’AI di Anthropic, attraverso Vercel. Non inviamo la tua email. Anthropic può conservare le richieste fino a 30 giorni per motivi di sicurezza. Non fotografare persone o documenti.",
   },
   {
     t: "Dove stanno i dati",
@@ -32,17 +33,22 @@ const SEZIONI = [
 
 export default function Privacy() {
   return (
-    <main className="mx-auto max-w-6xl px-5 sm:px-8">
-      <Marchio />
-      <h1 className="pt-4 text-4xl sm:pt-8 sm:text-5xl">Privacy</h1>
-      <div className="mt-8 grid max-w-2xl gap-7">
-        {SEZIONI.map(({ t, p }) => (
-          <section key={t}>
-            <h2 className="text-xl">{t}</h2>
-            <p className="mt-1.5 text-testo-2">{p}</p>
-          </section>
-        ))}
-      </div>
-    </main>
+    <div className="pagina">
+      <main id="contenuto" className="mx-auto max-w-[80rem] px-5 pb-16 sm:px-8">
+        <Marchio href="/login" />
+        <h1 className="pt-4 text-4xl sm:pt-8 sm:text-5xl">Privacy</h1>
+        <div className="mt-10 grid gap-x-16 gap-y-9 md:grid-cols-2">
+          {SEZIONI.map(({ t, p }) => (
+            <section key={t}>
+              <h2 className="text-xl">{t}</h2>
+              <p className="mt-2 text-testo-2">{p}</p>
+            </section>
+          ))}
+        </div>
+        <Link href="/login" className="btn btn-piano mt-12">
+          Torna all’accesso
+        </Link>
+      </main>
+    </div>
   );
 }
