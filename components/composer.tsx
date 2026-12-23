@@ -32,7 +32,7 @@ export function Composer({ correzione }: { correzione?: Correzione }) {
     try {
       setFoto(await preparaFoto(f));
     } catch {
-      setErrore("Non riesco ad aprire questa immagine. Usa una foto JPG, PNG o WebP.");
+      setErrore("Non riesco ad aprirla. Usa una foto JPG, PNG o WebP.");
     }
     if (file.current) file.current.value = "";
   }
@@ -45,7 +45,7 @@ export function Composer({ correzione }: { correzione?: Correzione }) {
     for (const [k, v] of inseriti) {
       const x = Number(v.replace(",", "."));
       if (!Number.isFinite(x) || x < 0) {
-        setErrore("Controlla le quantità: servono numeri, per esempio 2,5.");
+        setErrore("Nelle quantità servono numeri, come 2,5.");
         return;
       }
       numeri[k] = x;
@@ -76,9 +76,9 @@ export function Composer({ correzione }: { correzione?: Correzione }) {
   }
 
   return (
-    <form onSubmit={invia} className="vetro p-4 sm:p-7" aria-busy={attesa}>
+    <form onSubmit={invia} aria-busy={attesa}>
       <fieldset disabled={attesa} className="grid gap-5">
-        <div className="incavo focus-within:shadow-[inset_0_0_0_1.5px_rgb(255_255_255/0.5)]">
+        <div className="campo p-0">
           <label htmlFor="testo" className="sr-only">
             Cosa hai mangiato
           </label>
@@ -91,10 +91,10 @@ export function Composer({ correzione }: { correzione?: Correzione }) {
             }}
             maxLength={1200}
             rows={3}
-            placeholder="Carbonara e un calice di vino, oppure pollo 150 g, riso 80 g, un cucchiaio d’olio"
-            className="block field-sizing-content max-h-72 min-h-28 w-full resize-none bg-transparent px-5 pt-4 pb-2 text-lg outline-none placeholder:text-testo-3"
+            placeholder="Carbonara e un calice di vino"
+            className="block field-sizing-content max-h-72 min-h-24 w-full resize-none bg-transparent px-4 pt-3.5 pb-2 text-lg outline-none"
           />
-          <div className="flex flex-wrap items-center gap-3 px-3 pb-3">
+          <div className="flex flex-wrap items-center gap-3 px-2.5 pb-2.5">
             <input
               ref={file}
               id="foto"
@@ -122,7 +122,7 @@ export function Composer({ correzione }: { correzione?: Correzione }) {
                 className="pillola peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-testo"
               >
                 <IconaFoto />
-                {correzione?.miniatura ? "Cambia foto" : "Aggiungi una foto"}
+                {correzione?.miniatura ? "Cambia foto" : "Foto"}
               </label>
             )}
           </div>
@@ -143,18 +143,15 @@ export function Composer({ correzione }: { correzione?: Correzione }) {
           ))}
         </div>
 
-        <details>
-          <summary className="flex min-h-11 items-center gap-2 font-semibold">
+        <details className="border-y border-filo">
+          <summary className="flex min-h-14 items-center gap-2 font-semibold">
             Quantità precise
             <span className="font-normal text-testo-3">
-              {inseriti.length > 0 ? inseriti.length === 1 ? "1 inserita" : `${inseriti.length} inserite` : "dall’etichetta, se le hai"}
+              {inseriti.length > 0 ? inseriti.length === 1 ? "1 inserita" : `${inseriti.length} inserite` : "dall’etichetta"}
             </span>
-            <IconaFreccia className="freccia size-4 text-testo-3" />
+            <IconaFreccia className="freccia ml-auto size-5" />
           </summary>
-          <p className="mt-1 max-w-xl text-testo-2">
-            I valori che scrivi qui sostituiscono la stima. Puoi usarli anche da soli, senza testo né foto.
-          </p>
-          <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-4 pb-1 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="grid grid-cols-2 gap-4 pt-1 pb-5 sm:grid-cols-3 lg:grid-cols-5">
             {MANUALI.map(({ key, label, unit, hint }) => (
               <label key={key} className="block">
                 <span className="mb-1.5 block text-testo-2">{label}</span>
@@ -191,7 +188,7 @@ export function Composer({ correzione }: { correzione?: Correzione }) {
           )}
         </button>
         <p role="status" className="text-testo-2">
-          {attesa && "Riconosco alimenti e quantità, può volerci qualche secondo."}
+          {attesa && "Qualche secondo."}
         </p>
       </div>
       {errore && (

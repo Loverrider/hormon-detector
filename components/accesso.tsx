@@ -39,8 +39,8 @@ function Modulo({ nuovo }: { nuovo: boolean }) {
           </button>
         </div>
         {nuovo && (
-          <p id="regola" className="mt-1.5 text-sm text-testo-3">
-            Almeno 8 caratteri. Salvala bene: per ora non si può recuperare via email.
+          <p id="regola" className="mt-1.5 text-[0.9375rem] text-testo-3">
+            Almeno 8 caratteri. Salvala: non si può recuperare.
           </p>
         )}
       </div>
@@ -48,9 +48,9 @@ function Modulo({ nuovo }: { nuovo: boolean }) {
         <label className="flex items-start gap-3">
           <input type="checkbox" name="consenso" required className="mt-1 size-5 shrink-0 accent-testo" />
           <span className="text-testo-2">
-            Ho almeno 14 anni e accetto che i miei pasti vengano salvati e letti da un’AI, come spiegato nella{" "}
+            Ho almeno 14 anni. I miei pasti vengono salvati e letti da un’AI:{" "}
             <Link href="/privacy" className="text-testo underline underline-offset-4">
-              pagina privacy
+              privacy
             </Link>
             .
           </span>
@@ -67,10 +67,10 @@ function Modulo({ nuovo }: { nuovo: boolean }) {
 export function Accesso({ nuovo: iniziale }: { nuovo: boolean }) {
   const [nuovo, setNuovo] = useState(iniziale);
   return (
-    <div className="vetro w-full max-w-md p-6 sm:p-8">
-      <div className="incavo relative mb-7 grid grid-cols-2 rounded-full p-1">
+    <div className="w-full max-w-sm">
+      <div className="relative mb-7 grid grid-cols-2 rounded-full bg-piano p-1">
         <span
-          className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-white/[0.14] shadow-[inset_0_1px_0_rgb(255_255_255/0.28)] transition-transform duration-500 ease-liquido"
+          className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-[#38383e] transition-transform duration-400 ease-liquido"
           style={{ transform: `translateX(${nuovo ? 100 : 0}%)` }}
           aria-hidden
         />

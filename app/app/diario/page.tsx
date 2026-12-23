@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Luce } from "@/components/ambiente";
-import { Barra } from "@/components/barre";
 import { GraficoDiario } from "@/components/grafico-diario";
 import { type PastoBreve, RighePasti } from "@/components/righe-pasti";
-import { daPunteggio } from "@/lib/colore";
-import { AREA_ORDER, AREAS, HORMONE_ORDER, HORMONES } from "@/lib/content";
+import { type Forma, Riga, Righe } from "@/components/riga";
+import { AREA_ORDER, AREAS, HORMONE_ORDER, HORMONES, testoArea, testoOrmone } from "@/lib/content";
 import { giorno, nomeGiorno, ultimiGiorni } from "@/lib/date";
-import { analizza, giudizio } from "@/lib/engine";
+import { analizza, type HormoneResult } from "@/lib/engine";
 import { db, type Pasto, profilo } from "@/lib/supabase";
 
 export const metadata: Metadata = { title: "Diario" };
@@ -39,16 +37,11 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
 
   if (!pasti?.length && pagina === 1) {
     return (
-      <main className="entra mx-auto grid min-h-[60vh] max-w-4xl place-items-center text-center">
-        <div>
-          <h1 className="text-4xl sm:text-5xl">Il diario è vuoto</h1>
-          <p className="mx-auto mt-3 max-w-md text-lg text-testo-2">
-            Analizza il primo pasto: qui vedrai l’andamento dei giorni e gli ormoni che si muovono di più.
-          </p>
-          <Link href="/app" className="btn btn-pieno mt-7">
-            Analizza un pasto
-          </Link>
-        </div>
+      <main className="entra pt-4 sm:pt-8">
+        <h1 className="text-4xl sm:text-5xl">Il diario è vuoto</h1>
+        <Link href="/app" className="btn btn-pieno mt-6">
+          Analizza un pasto
+        </Link>
       </main>
     );
   }
@@ -71,14 +64,21 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
   });
 
   const settimana = analisi.filter((x) => giorni.slice(-7).includes(x.giorno));
-  const ormoni = HORMONE_ORDER.map((id) => ({
-    nome: HORMONES[id].nome,
-    valore: media(settimana.map((x) => x.a.ormoni.find((o) => o.id === id)!.valore)),
-  })).sort((a, b) => a.valore - b.valore);
+  const forma = (v: number): Forma => (v >= 12 ? "piu" : v <= -12 ? "meno" : "stabile");
+  const livello = (v: number, id: HormoneResult["id"]): HormoneResult["livello"] =>
+    Math.abs(v) < 12 ? "stabile" : id === "igf1" || v * HORMONES[id].verso > 0 ? "su" : "giu";
+  // Solo quello che si è mosso davvero, al massimo tre per lato.
+  const mossi = HORMONE_ORDER.map((id) => {
+    const valore = media(settimana.map((x) => x.a.ormoni.find((o) => o.id === id)!.valore));
+    return { id, valore, livello: livello(valore, id) };
+  })
+    .filter((o) => o.livello !== "stabile")
+    .sort((a, b) => a.valore - b.valore);
+  const ormoni = [...mossi.filter((o) => o.valore < 0).slice(0, 3), ...mossi.filter((o) => o.valore > 0).slice(-3).reverse()];
   const aree = AREA_ORDER.map((id) => ({
-    nome: AREAS[id].nome,
+    id,
     valore: media(settimana.map((x) => x.a.aree.find((o) => o.id === id)!.valore)),
-  })).sort((a, b) => a.valore - b.valore);
+  }));
 
   // Giorni registrati per intero ma con pochissima energia: qui il look peggiora, non migliora.
   const pocaEnergia = perGiorno.slice(-7).filter((g) => g.pasti >= 3 && g.kcal < 1200).length >= 2;
@@ -91,56 +91,55 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
   const altre = (count ?? 0) > pagina * PER_PAGINA;
 
   return (
-    <main className="entra grid gap-6 pt-4 sm:pt-8">
-      {settimana.length > 0 && <Luce valore={daPunteggio(media(settimana.map((x) => x.a.punteggio)))} />}
-      <h1 className="mb-2 text-4xl sm:text-5xl">Diario</h1>
+    <main className="entra grid grid-cols-1 gap-14 pt-4 sm:pt-8">
+      <h1 className="-mb-6 text-4xl sm:text-5xl">Diario</h1>
 
       {pagina === 1 && perGiorno.filter((g) => g.pasti).length > 1 && (
-        <section className="vetro p-5 sm:p-8">
-          <h2 className="mb-3 text-2xl">Ultimi 14 giorni</h2>
+        <section>
+          <h2 className="mb-2 text-3xl">Ultimi 14 giorni</h2>
           <GraficoDiario giorni={perGiorno} />
         </section>
       )}
 
       {pagina === 1 && pocaEnergia && (
-        <section className="vetro p-5 sm:p-8">
-          <h2 className="text-2xl">Stai mangiando abbastanza?</h2>
-          <p className="mt-3 max-w-3xl">
-            In più giorni di questa settimana i pasti registrati danno poca energia. Se il diario è completo, attenzione:
-            con troppo poco cibo scendono testosterone e T3, i capelli si indeboliscono e i muscoli non crescono. Se il
-            rapporto con il cibo ti pesa, parlarne con un medico o con una persona di fiducia aiuta.
+        <section>
+          <h2 className="text-3xl">Stai mangiando abbastanza?</h2>
+          <p className="mt-3 max-w-2xl">
+            I pasti di questa settimana danno poca energia. Così scendono testosterone e T3, e i muscoli non crescono.
+            Se il rapporto con il cibo ti pesa, parlane con un medico o con una persona di fiducia.
           </p>
         </section>
       )}
 
       {pagina === 1 && settimana.length > 0 && (
-        <section className="vetro grid gap-10 p-5 sm:p-8 lg:grid-cols-2 lg:gap-14">
-          {[
-            { titolo: "Ormoni, media di 7 giorni", righe: ormoni },
-            { titolo: "Aspetto, media di 7 giorni", righe: aree },
-          ].map(({ titolo, righe }) => (
-            <div key={titolo}>
-              <h2 className="text-2xl">{titolo}</h2>
-              <ul className="mt-4 grid gap-4">
-                {righe.map((r) => (
-                  <li key={r.nome} className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2">
-                    <span>{r.nome}</span>
-                    <span className="text-testo-2">{giudizio(r.valore)}</span>
-                    <span className="col-span-2">
-                      <Barra valore={r.valore} />
-                    </span>
-                  </li>
+        <section>
+          <h2 className="mb-4 text-3xl">Questa settimana</h2>
+          <div className="grid gap-x-16 gap-y-8 lg:grid-cols-2">
+            <div>
+              <h3 className="mb-1 text-lg text-testo-2">Ormoni</h3>
+              {ormoni.length === 0 && <p>Quasi fermi.</p>}
+              <Righe>
+                {ormoni.map((o) => (
+                  <Riga key={o.id} forma={o.livello} valore={o.valore} nome={HORMONES[o.id].nome} testo={testoOrmone(o)} />
                 ))}
-              </ul>
+              </Righe>
             </div>
-          ))}
+            <div>
+              <h3 className="mb-1 text-lg text-testo-2">Aspetto</h3>
+              <Righe>
+                {aree.map((a) => (
+                  <Riga key={a.id} forma={forma(a.valore)} valore={a.valore} nome={AREAS[a.id].nome} testo={testoArea(a.id, a.valore)} />
+                ))}
+              </Righe>
+            </div>
+          </div>
         </section>
       )}
 
-      <section className="mt-4 grid gap-8">
+      <section className="grid gap-8">
         {[...gruppi].map(([g, l]) => (
           <div key={g}>
-            <h2 className="mb-1 text-xl">{nomeGiorno(g)}</h2>
+            <h2 className="mb-1 text-2xl">{nomeGiorno(g)}</h2>
             <RighePasti pasti={l} profilo={p} />
           </div>
         ))}
@@ -150,12 +149,12 @@ export default async function Diario({ searchParams }: PageProps<"/app/diario">)
       {(altre || pagina > 1) && (
         <nav aria-label="Pagine del diario" className="flex gap-3">
           {pagina > 1 && (
-            <Link href={`/app/diario?pagina=${pagina - 1}`} className="btn btn-vetro">
+            <Link href={`/app/diario?pagina=${pagina - 1}`} className="btn btn-piano">
               Più recenti
             </Link>
           )}
           {altre && (
-            <Link href={`/app/diario?pagina=${pagina + 1}`} className="btn btn-vetro">
+            <Link href={`/app/diario?pagina=${pagina + 1}`} className="btn btn-piano">
               Più vecchi
             </Link>
           )}

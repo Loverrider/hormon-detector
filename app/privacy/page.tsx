@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Marchio } from "@/components/nav";
-import { Piede } from "@/components/piede";
+import { Marchio } from "@/components/marchio";
 
 export const metadata: Metadata = { title: "Privacy" };
 
@@ -33,22 +32,17 @@ const SEZIONI = [
 
 export default function Privacy() {
   return (
-    <>
-      <main className="mx-auto max-w-3xl px-5 pb-12 sm:px-8">
-        <div className="flex h-20 items-center">
-          <Marchio />
-        </div>
-        <h1 className="pt-4 text-4xl sm:text-5xl">Privacy</h1>
-        <div className="mt-8 grid gap-8">
-          {SEZIONI.map(({ t, p }) => (
-            <section key={t}>
-              <h2 className="text-xl">{t}</h2>
-              <p className="mt-2 text-testo-2">{p}</p>
-            </section>
-          ))}
-        </div>
-      </main>
-      <Piede />
-    </>
+    <main className="mx-auto max-w-6xl px-5 sm:px-8">
+      <Marchio />
+      <h1 className="pt-4 text-4xl sm:pt-8 sm:text-5xl">Privacy</h1>
+      <div className="mt-8 grid max-w-2xl gap-7">
+        {SEZIONI.map(({ t, p }) => (
+          <section key={t}>
+            <h2 className="text-xl">{t}</h2>
+            <p className="mt-1.5 text-testo-2">{p}</p>
+          </section>
+        ))}
+      </div>
+    </main>
   );
 }

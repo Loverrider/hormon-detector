@@ -15,10 +15,9 @@ const SESSI = [
 export function ModuloProfilo({ profilo }: { profilo: Profilo }) {
   const [stato, azione, attesa] = useActionState<Stato, FormData>(salvaProfilo, null);
   return (
-    <form action={azione} className="grid gap-7">
+    <form action={azione} className="grid grid-cols-1 gap-7">
       <fieldset>
-        <legend className="mb-1 font-semibold">A cosa tieni di più?</legend>
-        <p className="mb-3 text-testo-2">Quello che scegli pesa di più nel punteggio.</p>
+        <legend className="mb-3 text-lg font-semibold">Cosa conta di più nel punteggio</legend>
         <div className="flex flex-wrap gap-2">
           {AREA_ORDER.map((id) => (
             <label key={id} className="pillola">
@@ -35,8 +34,9 @@ export function ModuloProfilo({ profilo }: { profilo: Profilo }) {
         </div>
       </fieldset>
       <fieldset>
-        <legend className="mb-1 font-semibold">Sesso biologico</legend>
-        <p className="mb-3 text-testo-2">Serve per testosterone ed estradiolo, che reagiscono in modo diverso.</p>
+        <legend className="mb-3 text-lg font-semibold">
+          Sesso biologico <span className="font-normal text-testo-2">per testosterone ed estradiolo</span>
+        </legend>
         <div className="flex flex-wrap gap-2">
           {SESSI.map(([v, nome]) => (
             <label key={v} className="pillola">
@@ -67,7 +67,7 @@ export function ModuloPassword() {
         <input className="campo" type="password" name="nuova" required minLength={8} maxLength={72} autoComplete="new-password" />
       </label>
       <Esito stato={stato} />
-      <button className="btn btn-vetro justify-self-start" disabled={attesa}>
+      <button className="btn btn-piano justify-self-start" disabled={attesa}>
         {attesa ? "Aggiorno" : "Cambia password"}
       </button>
     </form>
@@ -83,7 +83,7 @@ export function ModuloElimina({ testo }: { testo: string }) {
         <input className="campo" name="conferma" required autoComplete="off" />
       </label>
       <Esito stato={stato} />
-      <button className="btn btn-vetro justify-self-start" disabled={attesa}>
+      <button className="btn btn-piano justify-self-start" disabled={attesa}>
         {attesa ? "Elimino" : testo}
       </button>
     </form>

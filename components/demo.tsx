@@ -2,14 +2,13 @@
 
 import { type FormEvent, useState } from "react";
 import { leggiTesto } from "@/lib/foods";
-import { MOMENTO_LABEL, type Momento, type Nutrients } from "@/lib/nutrients";
+import type { Momento, Nutrients } from "@/lib/nutrients";
 import { Risultato } from "./risultato";
 
 const ESEMPI: { nome: string; testo: string; momento: Momento }[] = [
   { nome: "Pizza e birra", testo: "pizza margherita, una birra", momento: "cena" },
   { nome: "Salmone e riso integrale", testo: "salmone 180 g, riso integrale 70 g, broccoli 200 g, un cucchiaio d'olio", momento: "cena" },
   { nome: "Carbonara", testo: "carbonara", momento: "pranzo" },
-  { nome: "Pollo e riso basmati", testo: "pollo 180 g, riso basmati 80 g, insalata, un cucchiaio d'olio", momento: "pranzo" },
   { nome: "Cornetto e cappuccino", testo: "un cornetto, un cappuccino", momento: "colazione" },
   { nome: "Tre spritz e patatine", testo: "3 spritz, patatine in busta", momento: "notte" },
 ];
@@ -24,7 +23,7 @@ function leggi(testo: string, nome: string, momento: Momento, id: number): Caso 
     nome,
     momento,
     nutrienti: r.nutrienti,
-    voci: r.voci.map((v) => `${v.nome.toLowerCase()} ${Math.round(v.grammi)} g`).join(", "),
+    voci: r.voci.map((v) => `${v.nome} ${Math.round(v.grammi)} g`).join(", "),
   };
 }
 
@@ -45,7 +44,7 @@ export function Demo() {
 
   return (
     <>
-      <form onSubmit={prova} className="vetro mt-8 flex max-w-2xl items-center gap-2 rounded-full p-2 sm:mt-10">
+      <form onSubmit={prova} className="campo mt-7 flex max-w-xl items-center gap-2 rounded-full p-1.5">
         <label htmlFor="demo" className="sr-only">
           Scrivi un pasto
         </label>
@@ -56,18 +55,17 @@ export function Demo() {
           maxLength={300}
           autoComplete="off"
           enterKeyHint="go"
-          placeholder="Scrivi un pasto, es. lasagne e insalata"
-          className="h-12 min-w-0 flex-1 rounded-full bg-transparent px-5 text-lg outline-none placeholder:text-testo-3"
+          placeholder="Lasagne e insalata"
+          className="h-12 min-w-0 flex-1 rounded-full bg-transparent px-4 text-lg outline-none"
         />
         <button type="submit" className="btn btn-pieno">
           Analizza
         </button>
       </form>
-      <p role="alert" className={errore ? "mt-4 max-w-2xl" : "sr-only"}>
-        {errore &&
-          "Questa prova conosce solo gli alimenti più comuni e non riconosce questo. Elenca gli ingredienti, per esempio «pollo 150 g, riso 80 g»."}
+      <p role="alert" className={errore ? "mt-3 max-w-xl" : "sr-only"}>
+        {errore && "Non lo riconosco. Scrivi gli ingredienti: «pollo 150 g, riso 80 g»."}
       </p>
-      <div className="-mx-5 mt-5 flex gap-2 overflow-x-auto px-5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+      <div className="-mx-5 mt-4 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
         {ESEMPI.map((x) => (
           <button
             key={x.nome}
@@ -84,15 +82,8 @@ export function Demo() {
           </button>
         ))}
       </div>
-      <div className="mt-6 sm:mt-10">
-        <Risultato
-          key={caso.id}
-          titolo="h2"
-          nome={caso.nome}
-          meta={`${MOMENTO_LABEL[caso.momento]}: ${caso.voci}`}
-          nutrienti={caso.nutrienti}
-          momento={caso.momento}
-        />
+      <div className="mt-14">
+        <Risultato key={caso.id} titolo="h2" nome={caso.nome} meta={caso.voci} nutrienti={caso.nutrienti} momento={caso.momento} />
       </div>
     </>
   );

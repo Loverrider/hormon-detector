@@ -74,18 +74,18 @@ export async function POST(request: Request) {
         fonte = "archivio";
       } else if (!haManuali) {
         if (esito && !esito.ok && esito.motivo === "non_cibo") {
-          return errore("Non vedo cibo qui. Prova con un'altra foto o scrivi il nome del piatto.", 422);
+          return errore("Non vedo cibo. Prova un’altra foto o scrivi il piatto.", 422);
         }
         if (consentito === false) {
           return errore(
-            "Hai finito le letture AI di oggi. Scrivi gli alimenti uno per uno, per esempio «pollo 150 g, riso 80 g».",
+            "Letture AI finite per oggi. Scrivi gli ingredienti: «pollo 150 g, riso 80 g».",
             429,
           );
         }
         return errore(
           foto && !testo
-            ? "Ora non riesco a leggere la foto. Scrivi cosa c'è nel piatto e riprova."
-            : "Non riconosco questo piatto. Elenca gli ingredienti, per esempio «pollo 150 g, riso 80 g».",
+            ? "Ora non riesco a leggere la foto. Scrivi cosa c’è nel piatto."
+            : "Non lo riconosco. Scrivi gli ingredienti: «pollo 150 g, riso 80 g».",
           422,
         );
       } else if (testo) {

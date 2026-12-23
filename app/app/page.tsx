@@ -23,11 +23,8 @@ export default async function Analizza({ searchParams }: PageProps<"/app">) {
         ? data.alimenti.map((a) => `${a.nome} ${Math.round(a.grammi)} g`).join(", ")
         : (data.descrizione ?? "");
       return (
-        <main className="entra mx-auto max-w-4xl pt-4 sm:pt-10">
-          <h1 className="text-4xl sm:text-5xl">Correggi il pasto</h1>
-          <p className="mt-3 mb-8 max-w-xl text-lg text-testo-2">
-            Sistema alimenti e grammi di «{data.nome}». Il risultato di prima viene sostituito.
-          </p>
+        <main className="entra max-w-2xl pt-4 sm:pt-8">
+          <h1 className="mb-6 text-4xl sm:text-5xl">Correggi il pasto</h1>
           <Composer correzione={{ id: data.id, testo, momento: data.momento, miniatura: data.miniatura }} />
         </main>
       );
@@ -45,12 +42,11 @@ export default async function Analizza({ searchParams }: PageProps<"/app">) {
   ]);
 
   return (
-    <main className="entra mx-auto max-w-4xl pt-4 sm:pt-10">
-      <h1 className="text-3xl max-sm:mb-5 sm:text-5xl">Cosa hai mangiato?</h1>
-      <p className="mt-3 mb-8 max-w-xl text-lg text-testo-2 max-sm:hidden">Scrivi il pasto, fotografalo o inserisci le quantità.</p>
+    <main className="entra max-w-2xl pt-4 sm:pt-8">
+      <h1 className="mb-6 text-4xl sm:text-5xl">Cosa hai mangiato?</h1>
       <Composer />
       {ultimi && ultimi.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-14">
           <div className="mb-2 flex items-baseline justify-between gap-4">
             <h2 className="text-2xl">Ultimi pasti</h2>
             <Link href="/app/diario" className="flex min-h-11 items-center text-testo-2 underline-offset-4 hover:underline">

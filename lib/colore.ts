@@ -1,16 +1,20 @@
 /**
- * Colore di un valore da -100 a +100: rosso, grigio al centro, verde acqua.
- * La coppia #ff5d52 / #35d6b0 resta distinguibile per chi è daltonico (ΔE 12,5),
- * e ogni colore è sempre accompagnato da segno e testo.
+ * Cinque gradini, come un semaforo: rosso, arancio, grigio, verde chiaro, verde.
+ * Il lato positivo tende all'azzurro per restare distinguibile a chi è daltonico,
+ * e il colore è sempre accompagnato da un segno e da un titolo.
  */
-export function colore(v: number): string {
-  const a = Math.min(100, Math.abs(v));
-  const quota = a < 12 ? a * 1.5 : Math.min(100, 42 + a * 0.95);
-  return `color-mix(in oklab, ${v >= 0 ? "#35d6b0" : "#ff5d52"} ${Math.round(quota)}%, #7d868c)`;
-}
+const GRADINI = ["#ff5148", "#ff9d5c", "#8f9498", "#86dcc6", "#2ccfa2"] as const;
 
-/** Il punteggio 0-100 sulla stessa scala -100…+100. */
-export const daPunteggio = (p: number) => Math.max(-100, Math.min(100, (p - 50) * 3));
+/** Colore di un valore da -100 a +100. Le soglie sono quelle di giudizio(). */
+export const colore = (v: number): string =>
+  GRADINI[v >= 45 ? 4 : v >= 12 ? 3 : v > -12 ? 2 : v > -45 ? 1 : 0];
+
+/** Colore di un punteggio 0-100. Le soglie sono quelle di giudizioPunteggio(). */
+export const colorePunteggio = (p: number): string =>
+  GRADINI[p >= 75 ? 4 : p >= 60 ? 3 : p >= 45 ? 2 : p >= 30 ? 1 : 0];
+
+/** Le stesse soglie, per disegnare la scala del punteggio. */
+export const SCALA = GRADINI.map((c, i) => ({ colore: c, ampiezza: [30, 15, 15, 15, 25][i] }));
 
 export const conSegno = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${Math.abs(v)}` : "0");
 

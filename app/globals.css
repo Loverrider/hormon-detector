@@ -1,52 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  --color-nero: #050607;
-  --color-testo: #f1f3f4;
-  --color-testo-2: #b1b7bb;
-  --color-testo-3: #8b9297;
-  --color-pos: #35d6b0;
-  --color-neg: #ff5d52;
-  --color-neu: #7d868c;
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --color-nero: #0a0a0b;
+  --color-piano: #18181b;
+  --color-piano-2: #232327;
+  --color-filo: #27272b;
+  --color-testo: #f5f5f6;
+  --color-testo-2: #b9bcc0;
+  --color-testo-3: #93979c;
+  --color-pos: #2ccfa2;
+  --color-neg: #ff5148;
+  --font-sans: var(--font-testo), ui-sans-serif, system-ui, sans-serif;
   --ease-liquido: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@property --luce {
-  syntax: "<color>";
-  inherits: true;
-  initial-value: #7d868c;
+  --ease-molla: linear(0, 0.06 4%, 0.24 9%, 0.62 19%, 0.86 28%, 0.98 36%, 1.035 44%, 1.04 50%, 1.02 62%, 1.003 78%, 1);
 }
 
 :root {
   color-scheme: dark;
+  interpolate-size: allow-keywords;
 }
 
 html {
   background: var(--color-nero);
-  scroll-behavior: smooth;
-  scroll-padding-top: 6.5rem;
+  scroll-padding-top: 1.5rem;
   -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  min-height: 100dvh;
   color: var(--color-testo);
   font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.55;
+  font-size: 1.0625rem;
+  line-height: 1.5;
   overflow-x: clip;
 }
 
 @layer base {
   h1,
   h2,
-  h3,
-  .largo {
-    font-stretch: 118%;
-    font-weight: 640;
-    letter-spacing: -0.022em;
-    line-height: 1.08;
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
     text-wrap: balance;
   }
   p {
@@ -69,96 +63,29 @@ body {
   }
 }
 
-/* Luce dietro al vetro -------------------------------------------------------- */
+/* La pagina: contenuti piatti e pieni su un nero sfumato ------------------------------ */
 
-.luce {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  background: linear-gradient(180deg, #0d0f11 0%, #050607 46%, #08090b 100%);
-  transition: --luce 1.4s var(--ease-liquido);
+#pagina {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  padding-bottom: calc(7.5rem + env(safe-area-inset-bottom));
 }
-.luce i {
-  position: absolute;
-  border-radius: 50%;
-  /* Sfumatura a gradini morbidi: senza, il bordo del cerchio si vede. */
-  background: radial-gradient(
-    closest-side,
-    var(--luce),
-    rgb(from var(--luce) r g b / 0.74) 20%,
-    rgb(from var(--luce) r g b / 0.42) 42%,
-    rgb(from var(--luce) r g b / 0.16) 66%,
-    rgb(from var(--luce) r g b / 0.04) 85%,
-    transparent
-  );
-  will-change: transform;
-}
-.luce i:nth-child(1) {
-  width: 100vmax;
-  height: 100vmax;
-  top: -58vmax;
-  right: -34vmax;
-  opacity: 0.42;
-  animation: deriva 26s ease-in-out infinite alternate;
-}
-.luce i:nth-child(2) {
-  width: 84vmax;
-  height: 84vmax;
-  bottom: -54vmax;
-  left: -34vmax;
-  opacity: 0.3;
-  animation: deriva 34s ease-in-out infinite alternate-reverse;
-}
-/* Grana sottile: evita le bande nelle sfumature scure. */
-.luce::after {
+
+/* Nero sfumato, con una grana appena visibile che evita le bande. */
+#pagina::before {
   content: "";
   position: absolute;
-  inset: 0;
-  opacity: 0.07;
-  mix-blend-mode: overlay;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 38rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .05 0 0 0 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(to bottom, #2b2c31, #17181b 48%, var(--color-nero));
+  mask: linear-gradient(#000 60%, transparent);
 }
-@keyframes deriva {
-  to {
-    transform: translate3d(-7vmax, 6vmax, 0) scale(1.12);
-  }
-}
-
-/* Vetro ------------------------------------------------------------------------- */
 
 @layer components {
-  .vetro {
-    position: relative;
-    border-radius: 28px;
-    background: linear-gradient(
-      155deg,
-      rgb(255 255 255 / 0.1),
-      rgb(255 255 255 / 0.028) 42%,
-      rgb(255 255 255 / 0.055)
-    );
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.2),
-      inset 1px 0 0 rgb(255 255 255 / 0.07),
-      inset 0 0 0 1px rgb(255 255 255 / 0.055),
-      0 24px 60px -24px rgb(0 0 0 / 0.75);
-  }
-  /* Solo per ciò che sta sopra al contenuto che scorre: sfocare costa. */
-  .vetro-vivo {
-    background: linear-gradient(155deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05)), rgb(12 14 16 / 0.62);
-    -webkit-backdrop-filter: blur(22px) saturate(170%);
-    backdrop-filter: blur(22px) saturate(170%);
-  }
-  .incavo {
-    border-radius: 18px;
-    background: rgb(0 0 0 / 0.26);
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.5),
-      inset 0 0 0 1px rgb(255 255 255 / 0.06),
-      0 1px 0 rgb(255 255 255 / 0.05);
-  }
-
   .btn {
     display: inline-flex;
     align-items: center;
@@ -167,91 +94,77 @@ body {
     min-height: 3rem;
     padding: 0 1.4rem;
     border-radius: 999px;
-    font-weight: 600;
+    font-weight: 650;
     white-space: nowrap;
     transition:
-      transform 0.35s var(--ease-liquido),
-      background-color 0.25s,
-      opacity 0.25s;
+      transform 0.3s var(--ease-liquido),
+      background-color 0.2s,
+      opacity 0.2s;
   }
   .btn:active:not(:disabled) {
     transform: scale(0.97);
   }
   .btn:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
   }
   .btn-pieno {
-    background: #f1f3f4;
-    color: #0a0c0d;
-    box-shadow:
-      inset 0 -2px 6px rgb(0 0 0 / 0.14),
-      0 10px 30px -12px rgb(255 255 255 / 0.35);
+    background: var(--color-testo);
+    color: var(--color-nero);
   }
   .btn-pieno:hover:not(:disabled) {
     background: #fff;
   }
-  .btn-vetro {
-    background: rgb(255 255 255 / 0.08);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.18),
-      inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  /* Velo chiaro: si stacca dal fondo anche dove la pagina è più chiara. */
+  .btn-piano {
+    background: rgb(255 255 255 / 0.12);
   }
-  .btn-vetro:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.14);
+  .btn-piano:hover:not(:disabled) {
+    background: rgb(255 255 255 / 0.18);
   }
 
   .campo {
     width: 100%;
     min-height: 3rem;
     padding: 0.65rem 1rem;
-    border-radius: 16px;
-    color: var(--color-testo);
-    background: rgb(0 0 0 / 0.28);
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.5),
-      inset 0 0 0 1px rgb(255 255 255 / 0.1);
-    transition: box-shadow 0.25s;
+    border-radius: 14px;
+    background: var(--color-piano);
+    box-shadow: inset 0 0 0 1px var(--color-filo);
+    transition: box-shadow 0.2s;
   }
-  .campo::placeholder {
+  .campo::placeholder,
+  .campo *::placeholder {
     color: var(--color-testo-3);
   }
-  .campo:focus {
+  .campo:is(input):focus,
+  .campo:not(input):focus-within {
     outline: none;
-    box-shadow:
-      inset 0 1px 2px rgb(0 0 0 / 0.5),
-      inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+    box-shadow: inset 0 0 0 2px var(--color-testo);
   }
 
-  /* Pillola selezionabile, per radio, checkbox e bottoni */
+  /* Scelta singola o multipla: radio, checkbox, bottoni */
   .pillola {
     display: inline-flex;
     align-items: center;
     gap: 0.45rem;
     min-height: 2.75rem;
-    padding: 0 1.05rem;
+    padding: 0 1rem;
     border-radius: 999px;
     color: var(--color-testo-2);
-    font-weight: 540;
+    font-weight: 550;
     white-space: nowrap;
-    background: rgb(255 255 255 / 0.045);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.1);
     transition:
-      background-color 0.25s,
-      color 0.25s,
-      transform 0.35s var(--ease-liquido);
+      background-color 0.2s,
+      color 0.2s;
   }
   .pillola:hover {
     color: var(--color-testo);
-    background: rgb(255 255 255 / 0.09);
-  }
-  .pillola:active {
-    transform: scale(0.97);
+    background: rgb(255 255 255 / 0.16);
   }
   .pillola:has(input:checked),
-  .pillola[aria-pressed="true"],
-  .pillola[aria-checked="true"] {
-    color: #0a0c0d;
-    background: #f1f3f4;
+  .pillola[aria-pressed="true"] {
+    color: var(--color-nero);
+    background: var(--color-testo);
   }
   .pillola:has(input:focus-visible) {
     outline: 2px solid var(--color-testo);
@@ -259,32 +172,14 @@ body {
   }
 }
 
-/* Goccia: il punteggio come liquido dentro una sfera di vetro --------------------- */
+/* Righe apribili ------------------------------------------------------------------------ */
 
-.onda {
-  animation: onda 7s linear infinite;
-}
-.onda.lenta {
-  animation-duration: 11s;
-  animation-direction: reverse;
-}
-@keyframes onda {
-  to {
-    transform: translateX(-200px);
-  }
-}
-
-/* Righe apribili ------------------------------------------------------------------- */
-
-:root {
-  interpolate-size: allow-keywords;
-}
 details::details-content {
   block-size: 0;
   overflow: clip;
   transition:
-    block-size 0.45s var(--ease-liquido),
-    content-visibility 0.45s allow-discrete;
+    block-size 0.4s var(--ease-liquido),
+    content-visibility 0.4s allow-discrete;
 }
 details[open]::details-content {
   block-size: auto;
@@ -295,14 +190,15 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
-details[open] > summary .freccia {
-  transform: rotate(180deg);
-}
 .freccia {
-  transition: transform 0.4s var(--ease-liquido);
+  color: var(--color-testo-3);
+  transition: rotate 0.35s var(--ease-liquido);
+}
+details[open] > summary .freccia {
+  rotate: 180deg;
 }
 
-/* Cursori ----------------------------------------------------------------------------- */
+/* Cursori ---------------------------------------------------------------------------------- */
 
 input[type="range"] {
   -webkit-appearance: none;
@@ -318,52 +214,235 @@ input[type="range"]:active {
 input[type="range"]::-webkit-slider-runnable-track {
   height: 6px;
   border-radius: 9px;
-  background: linear-gradient(
-    90deg,
-    #f1f3f4 var(--pieno, 0%),
-    rgb(255 255 255 / 0.14) var(--pieno, 0%)
-  );
+  background: linear-gradient(90deg, var(--color-testo) var(--pieno, 0%), #3a3a40 var(--pieno, 0%));
 }
 input[type="range"]::-moz-range-track {
   height: 6px;
   border-radius: 9px;
-  background: rgb(255 255 255 / 0.14);
+  background: #3a3a40;
 }
 input[type="range"]::-moz-range-progress {
   height: 6px;
   border-radius: 9px;
-  background: #f1f3f4;
+  background: var(--color-testo);
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 30px;
-  height: 22px;
-  margin-top: -8px;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fff, #cfd5d8);
-  box-shadow:
-    0 4px 12px rgb(0 0 0 / 0.6),
-    inset 0 1px 0 #fff;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
 }
 input[type="range"]::-moz-range-thumb {
-  width: 30px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   border: 0;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #fff, #cfd5d8);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.6);
+  border-radius: 50%;
+  background: #fff;
 }
 
-/* Movimento ------------------------------------------------------------------------------ */
+/* Barra in Liquid Glass --------------------------------------------------------------------- */
+
+@property --angolo {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: -50deg;
+}
+
+/* I contenuti si spengono prima di finire sotto al vetro. */
+.sfuma {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 39;
+  height: 6rem;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(10 10 11 / 0.7), transparent);
+}
+
+.barra {
+  position: fixed;
+  inset: auto 0 max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.vetro {
+  position: relative;
+  height: 4rem;
+  width: min(100vw - 2rem, calc(var(--voci) * 6.5rem));
+  border-radius: 999px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  box-shadow:
+    0 12px 32px -8px rgb(0 0 0 / 0.7),
+    0 2px 6px rgb(0 0 0 / 0.35);
+  transition:
+    width 0.6s var(--ease-molla),
+    height 0.6s var(--ease-molla),
+    transform 0.6s var(--ease-molla);
+}
+.vetro[data-mini] {
+  height: 3.25rem;
+  width: calc(var(--voci) * 3.9rem + 0.5rem);
+}
+.vetro:active {
+  transform: scale(1.035);
+}
+.vetro > div {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* Finché la lente non è accesa, o se è spenta, resta un vetro smerigliato. */
+.vetro-lente {
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+}
+.vetro-lente:has(> .vetro-copia) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.vetro-copia {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--color-nero);
+}
+.vetro-copia > * {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.vetro-copia *,
+.vetro-copia *::before,
+.vetro-copia *::after {
+  animation: none !important;
+  transition: none !important;
+  will-change: auto !important;
+}
+/* Niente livelli grafici separati dentro alla copia: il filtro non li raggiunge. */
+.vetro-copia .overflow-x-auto {
+  overflow: hidden;
+}
+.vetro-copia header {
+  position: static;
+}
+
+/* Un velo chiaro dà corpo al vetro; quello scuro sta solo al centro, dove si legge. */
+.vetro-tinta {
+  background: rgb(255 255 255 / 0.07);
+  box-shadow:
+    inset 0 1px 5px rgb(255 255 255 / 0.16),
+    inset 0 -5px 10px -5px rgb(255 255 255 / 0.14);
+}
+.vetro-tinta::after {
+  content: "";
+  position: absolute;
+  inset: 11px;
+  border-radius: inherit;
+  background: rgb(18 18 21 / 0.5);
+  filter: blur(7px);
+}
+
+/* Premuto o sfiorato, si illumina da dentro nel punto del dito. */
+.vetro-luce {
+  opacity: 0;
+  background: radial-gradient(7rem 5rem at var(--x, 50%) 60%, rgb(255 255 255 / 0.26), transparent);
+  transition: opacity 0.5s;
+}
+.vetro:active .vetro-luce {
+  opacity: 1;
+  transition-duration: 0.1s;
+}
+@media (hover: hover) {
+  .vetro:hover .vetro-luce {
+    opacity: 0.55;
+  }
+  .vetro:active .vetro-luce {
+    opacity: 1;
+  }
+}
+
+/* Riflesso sul filo: forte verso la luce e dal lato opposto, quasi assente ai lati. */
+.vetro-bordo {
+  padding: 1.25px;
+  background: conic-gradient(
+    from var(--angolo),
+    rgb(255 255 255 / 0.85),
+    rgb(255 255 255 / 0.2) 14%,
+    rgb(255 255 255 / 0.1) 32%,
+    rgb(255 255 255 / 0.55) 50%,
+    rgb(255 255 255 / 0.12) 66%,
+    rgb(255 255 255 / 0.2) 86%,
+    rgb(255 255 255 / 0.85)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  transition: --angolo 0.3s linear;
+}
+
+.barra-voci {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--voci), minmax(0, 1fr));
+  height: 100%;
+  padding: 0.25rem;
+}
+.barra-voci a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  border-radius: 999px;
+  color: var(--color-testo);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.barra-voci a span {
+  max-height: 1.1rem;
+  overflow: hidden;
+  transition:
+    max-height 0.45s var(--ease-liquido),
+    opacity 0.25s;
+}
+.vetro[data-mini] .barra-voci a span {
+  max-height: 0;
+  opacity: 0;
+}
+/* Vetro su vetro mai: la scelta è un velo pieno, che scivola da una voce all'altra. */
+.barra-scelta {
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  width: calc((100% - 0.5rem) / var(--voci));
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.17);
+  transition: translate 0.6s var(--ease-molla);
+}
+
+/* Movimento e accessibilità ------------------------------------------------------------------- */
 
 .entra {
-  animation: entra 0.9s var(--ease-liquido) both;
-  animation-delay: calc(var(--i, 0) * 80ms);
+  animation: entra 0.6s var(--ease-liquido) both;
 }
 @keyframes entra {
   from {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(10px);
   }
 }
 
@@ -375,14 +454,25 @@ input[type="range"]::-moz-range-thumb {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  }
+  .vetro:active {
+    transform: none;
   }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .vetro {
-    background: #14171a;
+  .vetro-lente {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+    background: var(--color-piano-2);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .vetro-tinta {
+    background: #000;
+  }
+  .vetro-bordo {
+    background: #fff;
   }
 }

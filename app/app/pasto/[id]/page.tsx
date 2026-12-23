@@ -11,11 +11,11 @@ import { MOMENTO_LABEL, sanitize } from "@/lib/nutrients";
 import { db, type Pasto, profilo } from "@/lib/supabase";
 
 const FONTE: Record<Pasto["fonte"], string> = {
-  ai: "Alimenti e quantità stimati dall’AI",
-  archivio: "Alimenti riconosciuti dall’archivio, con porzioni medie dove non hai scritto i grammi",
-  manuale: "Calcolato solo dalle quantità che hai inserito",
+  ai: "Stimati dall’AI",
+  archivio: "Letti dall’archivio, con porzioni medie",
+  manuale: "Calcolato solo dalle quantità inserite",
 };
-const SICUREZZA = { alta: "stima affidabile", media: "stima discreta", bassa: "stima incerta: controlla i grammi" };
+const SICUREZZA = { alta: "affidabili", media: "abbastanza affidabili", bassa: "incerti: controlla i grammi" };
 
 const leggi = cache(async (id: string) => {
   if (!z.uuid().safeParse(id).success) return null;
@@ -35,7 +35,7 @@ export default async function PaginaPasto({ params }: PageProps<"/app/pasto/[id]
   const { commento, consigli, sicurezza } = p.note;
 
   return (
-    <main>
+    <main className="pt-4 sm:pt-8">
       <Risultato
         // Dopo una correzione l'id resta lo stesso: la chiave fa ripartire il simulatore dai valori nuovi.
         key={JSON.stringify(p.nutrienti)}
@@ -47,29 +47,28 @@ export default async function PaginaPasto({ params }: PageProps<"/app/pasto/[id]
         sesso={prof.sesso}
         obiettivi={prof.obiettivi}
         extra={
-          <section className="vetro p-5 sm:p-8 lg:p-10">
-            <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+          <>
               {(commento || consigli?.length) && (
-                <div>
-                  <h2 className="text-2xl sm:text-3xl">Su questo piatto</h2>
-                  {commento && <p className="mt-4">{commento}</p>}
+                <section>
+                  <h2 className="text-3xl">Su questo piatto</h2>
+                  {commento && <p className="mt-3">{commento}</p>}
                   {consigli && consigli.length > 0 && (
-                    <ul className="mt-4 grid list-disc gap-2 pl-5 text-testo-2 marker:text-testo-3">
+                    <ul className="mt-3 grid list-disc gap-2 pl-5 text-testo-2 marker:text-testo-3">
                       {consigli.map((c) => (
                         <li key={c}>{c}</li>
                       ))}
                     </ul>
                   )}
-                </div>
+                </section>
               )}
-              <div>
-                <h2 className="text-2xl sm:text-3xl">Cosa ho contato</h2>
+              <section>
+                <h2 className="text-3xl">Alimenti</h2>
                 <p className="mt-2 text-testo-2">
                   {FONTE[p.fonte]}
                   {sicurezza && `, ${SICUREZZA[sicurezza]}`}.
                 </p>
                 {p.alimenti.length > 0 && (
-                  <ul className="mt-4 divide-y divide-white/[0.07]">
+                  <ul className="mt-3 divide-y divide-filo">
                     {p.alimenti.map((a, i) => (
                       <li key={i} className="flex justify-between gap-4 py-2">
                         <span>{a.nome}</span>
@@ -79,14 +78,13 @@ export default async function PaginaPasto({ params }: PageProps<"/app/pasto/[id]
                   </ul>
                 )}
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <Link href={`/app?correggi=${p.id}`} className="btn btn-vetro">
+                  <Link href={`/app?correggi=${p.id}`} className="btn btn-piano">
                     Correggi
                   </Link>
                   <Elimina id={p.id} />
                 </div>
-              </div>
-            </div>
-          </section>
+              </section>
+          </>
         }
       />
     </main>

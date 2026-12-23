@@ -9,10 +9,10 @@ import { configurato, db, richiediUtente } from "@/lib/supabase";
 
 export type Stato = { errore?: string; ok?: string; email?: string } | null;
 
-const NON_ATTIVO = "Gli account non sono ancora attivi su questo sito. Intanto puoi usare la prova nella home.";
+const NON_ATTIVO = "Gli account non sono ancora attivi. Usa la prova nella home.";
 
 const credenziali = z.object({
-  email: z.string().trim().toLowerCase().email("Scrivi un'email valida.").max(254),
+  email: z.string().trim().toLowerCase().email("Scrivi un’email valida.").max(254),
   password: z.string().min(8, "La password deve avere almeno 8 caratteri.").max(72, "Password troppo lunga."),
 });
 
@@ -29,7 +29,7 @@ export async function accedi(_: Stato, form: FormData): Promise<Stato> {
       email,
       errore:
         error.status === 429
-          ? "Troppi tentativi. Aspetta qualche minuto e riprova."
+          ? "Troppi tentativi. Riprova fra qualche minuto."
           : error.code === "invalid_credentials"
             ? "Email o password non corrette."
             : "Accesso non riuscito. Riprova fra poco.",
@@ -44,7 +44,7 @@ export async function registrati(_: Stato, form: FormData): Promise<Stato> {
   const email = String(form.get("email") ?? "");
   if (!dati.success) return { email, errore: dati.error.issues[0].message };
   if (form.get("consenso") !== "on") {
-    return { email, errore: "Per creare l'account serve il consenso qui sopra." };
+    return { email, errore: "Serve il consenso qui sopra." };
   }
 
   const h = await headers();
@@ -66,9 +66,9 @@ export async function registrati(_: Stato, form: FormData): Promise<Stato> {
     const codice = res ? ((await res.json().catch(() => null))?.error as string | undefined) : undefined;
     const messaggi: Record<string, string> = {
       email_esistente: "Esiste già un account con questa email. Accedi.",
-      password_debole: "Password troppo semplice: scegline una più lunga.",
-      troppi_tentativi: "Troppe iscrizioni da questa rete. Riprova fra un'ora.",
-      email: "Scrivi un'email valida.",
+      password_debole: "Password troppo semplice. Scegline una più lunga.",
+      troppi_tentativi: "Troppe iscrizioni da questa rete. Riprova fra un’ora.",
+      email: "Scrivi un’email valida.",
     };
     if (!codice || !messaggi[codice]) console.error("hd-signup", res?.status, codice);
     return { email, errore: messaggi[codice ?? ""] ?? "Registrazione non riuscita. Riprova fra poco." };
@@ -101,7 +101,7 @@ export async function salvaProfilo(_: Stato, form: FormData): Promise<Stato> {
     .upsert({ id: u.id, sesso, obiettivi, updated_at: new Date().toISOString() });
   if (error) return { errore: "Non sono riuscito a salvare. Riprova." };
   revalidatePath("/app", "layout");
-  return { ok: "Salvato. I punteggi ora tengono conto dei tuoi obiettivi." };
+  return { ok: "Salvato." };
 }
 
 export async function cambiaPassword(_: Stato, form: FormData): Promise<Stato> {
@@ -135,7 +135,7 @@ export async function eliminaAccount(_: Stato, form: FormData): Promise<Stato> {
   const { error } = await supabase.rpc("hd_delete_account");
   if (error) {
     console.error("hd_delete_account", error.code, error.message);
-    return { errore: "Non sono riuscito a eliminare l'account. Riprova." };
+    return { errore: "Non sono riuscito a eliminare l’account. Riprova." };
   }
   await supabase.auth.signOut({ scope: "local" });
   redirect("/");

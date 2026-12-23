@@ -6,7 +6,7 @@ export default function NonTrovata() {
       <div>
         <h1 className="text-4xl sm:text-5xl">Questa pagina non esiste</h1>
         <Link href="/" className="btn btn-pieno mt-7">
-          Torna alla home
+          Vai alla home
         </Link>
       </div>
     </main>

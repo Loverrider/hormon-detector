@@ -1,19 +1,24 @@
-import type { AreaId, HormoneId } from "./engine";
+import type { AreaId, HormoneId, HormoneResult } from "./engine";
 
 export type Prova = "forte" | "media" | "debole";
 export const PROVA_LABEL: Record<Prova, string> = {
   forte: "Prove solide",
   media: "Prove discrete",
-  debole: "Prove limitate",
+  debole: "Prove deboli",
 };
+
+/** Un cibo e il motivo per cui muove l'ormone, in poche parole. */
+export type Cibo = { nome: string; perche: string };
 
 export type HormoneInfo = {
   nome: string;
-  breve: string; // cos'è, in poche parole
-  effetti: { bene: string; male: string }; // cosa significa per il look
-  spiega: string; // scheda completa
-  alza: string[];
-  abbassa: string[];
+  breve: string; // cos'è
+  effetti: { bene: string; male: string }; // cosa vuol dire per il look
+  spiega: string;
+  /** 1 se conviene alto, -1 se conviene basso, 0 se dipende. */
+  verso: 1 | -1 | 0;
+  su: { titolo: string; cibi: Cibo[] };
+  giu: { titolo: string; cibi: Cibo[] };
   mito?: { falso: string; vero: string };
   prova: Prova;
   nota: string; // limite delle prove
@@ -21,196 +26,330 @@ export type HormoneInfo = {
 };
 
 const pm = (id: number) => `https://pubmed.ncbi.nlm.nih.gov/${id}/`;
+/** "Cibo: motivo" diventa { nome, perche }. */
+const cibi = (...righe: string[]): Cibo[] =>
+  righe.map((r) => {
+    const [nome, perche] = r.split(": ");
+    return { nome, perche };
+  });
 
 export const HORMONES: Record<HormoneId, HormoneInfo> = {
   insulina: {
     nome: "Insulina",
-    breve: "Porta il glucosio nelle cellule e ferma l'uso dei grassi",
-    effetti: {
-      bene: "Glicemia stabile: meno sebo, meno fame improvvisa, più facile restare definiti.",
-      male: "Picchi ripetuti aumentano sebo e infiammazione della pelle e favoriscono il grasso, anche sotto il mento.",
+    breve: "Porta gli zuccheri nelle cellule",
+    effetti: { bene: "Pelle e fame stabili", male: "Più sebo, fame di ritorno" },
+    spiega: "Serve per vivere e per crescere. Il problema sono i picchi ripetuti ogni giorno.",
+    verso: -1,
+    su: {
+      titolo: "La alzano",
+      cibi: cibi(
+        "Bibite e succhi: zucchero liquido, picco rapido",
+        "Riso e pane bianchi: amido che si assorbe in fretta",
+        "Dolci e cereali zuccherati: zucchero e farina raffinata",
+        "Purè e patatine fritte: amido già sfatto",
+        "Latte: più insulina di quanto dicano i suoi zuccheri",
+      ),
     },
-    spiega:
-      "Non è un ormone cattivo: senza, i muscoli non crescono. Il problema sono i picchi alti e continui, tipici di zuccheri e farine raffinate mangiati da soli.",
-    alza: ["Bibite e dolci", "Pane e riso bianchi da soli", "Succhi di frutta"],
-    abbassa: ["Fibre e verdure prima del piatto", "Proteine nello stesso pasto", "Camminare dopo mangiato"],
+    giu: {
+      titolo: "La tengono bassa",
+      cibi: cibi(
+        "Lenticchie, ceci, fagioli: fibre e amido lento",
+        "Verdure prima del piatto: rallentano il resto",
+        "Uova e pesce: quasi zero carboidrati",
+        "Noci e mandorle: grassi buoni e fibre",
+        "Aceto sull’insalata: smorza il picco del pasto",
+      ),
+    },
     mito: {
-      falso: "La sera i carboidrati fanno ingrassare di più.",
-      vero: "Contano la quantità totale e il tipo, molto più dell'orario.",
+      falso: "I carboidrati la sera fanno ingrassare.",
+      vero: "Contano quantità e tipo, molto più dell’orario.",
     },
     prova: "forte",
-    nota: "Il legame con l'acne viene da studi su diete intere di settimane, non da un singolo pasto.",
-    fonti: [{ titolo: "Smith 2007, dieta a basso carico glicemico e acne", url: pm(17616769) }],
+    nota: "Il legame con l’acne viene da diete di settimane, non da un singolo pasto.",
+    fonti: [
+      { titolo: "Carico glicemico e acne, 2007", url: pm(17616769) },
+      { titolo: "Aceto, glucosio e insulina, meta-analisi 2017", url: pm(28292654) },
+    ],
   },
   cortisolo: {
     nome: "Cortisolo",
-    breve: "L'ormone dello stress e della sveglia",
-    effetti: {
-      bene: "Tenuto a bada: recuperi meglio, viso più riposato, meno acqua trattenuta.",
-      male: "Alto a lungo: sonno peggiore, viso stanco e recupero muscolare più lento.",
+    breve: "Stress e sveglia",
+    effetti: { bene: "Viso più riposato", male: "Viso stanco, recupero lento" },
+    spiega: "Il cibo lo sposta poco: contano di più sonno, stress e allenamento. Al mattino è alto per tutti.",
+    verso: -1,
+    su: {
+      titolo: "Lo alzano",
+      cibi: cibi(
+        "Caffè: di più se non lo bevi spesso",
+        "Energy drink: caffeina e zucchero",
+        "Liquirizia: ne rallenta lo smaltimento",
+        "Piatti molto salati: effetto piccolo",
+      ),
     },
-    spiega:
-      "È normale che sia alto al mattino. Il cibo lo sposta poco: sonno, stress e allenamento contano di più. La caffeina è l'effetto alimentare meglio documentato.",
-    alza: ["Caffeina, soprattutto se non sei abituato", "Digiuni lunghi", "Pasti molto salati"],
-    abbassa: ["Mangiare abbastanza", "Pesce grasso", "Verdure a foglia e frutta secca"],
+    giu: {
+      titolo: "Lo abbassano",
+      cibi: cibi(
+        "Salmone, sgombro, sardine: omega-3",
+        "Cioccolato fondente: 25 g al giorno, studi piccoli",
+        "Mandorle e semi di zucca: magnesio",
+        "Kiwi e agrumi: vitamina C, prove deboli",
+      ),
+    },
     mito: {
-      falso: "La «cortisol face» si riconosce allo specchio.",
-      vero: "Il viso gonfio di solito è sale, alcol o poco sonno. Il cortisolo davvero alto è una malattia rara che si scopre con gli esami.",
+      falso: "La «cortisol face» si vede allo specchio.",
+      vero: "Di solito è sale, alcol o poco sonno. Il cortisolo davvero alto è una malattia rara, da esami.",
     },
     prova: "media",
-    nota: "Chi beve caffè ogni giorno ha una risposta più debole, ma non nulla. Sull'alcol gli studi non concordano.",
-    fonti: [{ titolo: "Lovallo 2005, caffeina e cortisolo", url: pm(16204431) }],
+    nota: "Chi beve caffè ogni giorno reagisce meno. Sull’alcol gli studi non concordano.",
+    fonti: [
+      { titolo: "Caffeina e cortisolo, 2005", url: pm(16204431) },
+      { titolo: "Cioccolato fondente e cortisolo, 26 persone", url: pm(31146395) },
+      { titolo: "Liquirizia e cortisolo, 2006", url: pm(16462145) },
+    ],
   },
   testosterone: {
     nome: "Testosterone",
-    breve: "Forza, massa muscolare e desiderio, in tutti i sessi",
-    effetti: {
-      bene: "Micronutrienti e grassi buoni sostengono i livelli normali: aiuta massa muscolare ed energia.",
-      male: "Calo temporaneo o squilibrio. Se si ripete spesso: meno spinta in allenamento o più sebo.",
+    breve: "Forza, muscoli e desiderio, in tutti i sessi",
+    effetti: { bene: "Sostiene muscoli ed energia", male: "Calo temporaneo, meno spinta" },
+    spiega: "Lo rovinano soprattutto poco sonno, molto alcol e troppo poco cibo.",
+    verso: 1,
+    su: {
+      titolo: "Lo sostengono",
+      cibi: cibi(
+        "Ostriche e carne rossa: zinco",
+        "Salmone e sgombro: vitamina D",
+        "Uova: vitamina D e grassi",
+        "Semi di zucca: zinco e magnesio",
+        "Olio d’oliva e noci: senza grassi scende",
+      ),
     },
-    spiega:
-      "Un carico di zuccheri lo abbassa per un paio d'ore, poi torna normale. Quello che lo rovina davvero è altro: dormire poco, bere molto, mangiare troppo poco. Nelle donne, invece, l'insulina alta può aumentare gli androgeni e quindi l'acne.",
-    alza: ["Zinco: carne, ostriche, semi di zucca", "Vitamina D: pesce grasso, uova, sole", "Olio d'oliva e frutta secca"],
-    abbassa: ["Alcol in quantità", "Diete troppo povere di calorie", "Grandi carichi di zucchero"],
+    giu: {
+      titolo: "Lo abbassano",
+      cibi: cibi(
+        "Alcol: in quantità ne frena la produzione",
+        "Bibite e dolci: calo di 2 o 3 ore",
+        "Cibo ultra-processato: effetto piccolo",
+        "Liquirizia: studi che non concordano",
+      ),
+    },
     mito: {
-      falso: "Più zinco prendi, più testosterone hai.",
-      vero: "Serve solo a chi ne è carente. Oltre il fabbisogno non succede nulla.",
+      falso: "Più zinco, più testosterone.",
+      vero: "Solo se ti manca. Oltre il fabbisogno non succede nulla.",
     },
     prova: "media",
-    nota: "Il calo dopo il glucosio è misurato, ma dura poche ore. Gli studi sullo zinco sono molto piccoli.",
+    nota: "Nelle donne l’insulina alta può invece alzare gli androgeni, e con loro il sebo.",
     fonti: [
-      { titolo: "Caronia 2013, glucosio e testosterone", url: pm(22804876) },
-      { titolo: "Prasad 1996, zinco e testosterone", url: pm(8875519) },
+      { titolo: "Glucosio e testosterone, 2013", url: pm(22804876) },
+      { titolo: "Zinco e testosterone, 1996", url: pm(8875519) },
+      { titolo: "Liquirizia e testosterone, 2003", url: pm(14520600) },
     ],
   },
   estradiolo: {
     nome: "Estradiolo",
-    breve: "Il principale estrogeno: pelle, ossa, distribuzione del grasso",
-    effetti: {
-      bene: "Buon equilibrio: pelle elastica e grasso distribuito in modo armonico.",
-      male: "Alcol ed eccesso calorico cronico spostano l'equilibrio, con più grasso su petto e fianchi negli uomini.",
+    breve: "Il principale estrogeno: pelle e ossa",
+    effetti: { bene: "Equilibrio più stabile", male: "Squilibrio, se è un’abitudine" },
+    spiega: "Serve a tutti, uomini compresi. Nelle donne lo muove il ciclo, molto più del cibo.",
+    verso: -1,
+    su: {
+      titolo: "Lo alzano",
+      cibi: cibi(
+        "Alcol: soprattutto nelle donne, studi non concordi",
+        "Calorie in eccesso per mesi: il grasso corporeo ne produce",
+      ),
     },
-    spiega:
-      "Serve a tutti, uomini compresi: troppo poco rovina ossa e pelle. L'obiettivo è l'equilibrio, non azzerarlo. Nelle donne varia molto con il ciclo, più che con il cibo.",
-    alza: ["Alcol", "Grasso corporeo in eccesso"],
-    abbassa: ["Fibre (aiutano a eliminarlo)"],
+    giu: {
+      titolo: "Aiutano a smaltirlo",
+      cibi: cibi("Legumi: fibre", "Verdure: fibre", "Avena, farro, pane integrale: fibre"),
+    },
     mito: {
       falso: "La soia femminilizza gli uomini.",
-      vero: "Le revisioni degli studi clinici non trovano effetti su testosterone o estrogeni maschili a consumi normali.",
+      vero: "A consumi normali non cambia né testosterone né estrogeni.",
     },
     prova: "debole",
-    nota: "Nelle donne moltissime fibre sono state associate a cicli senza ovulazione: più non è sempre meglio.",
+    nota: "Nelle donne moltissime fibre sono state legate a cicli senza ovulazione: più non è sempre meglio.",
     fonti: [
-      { titolo: "Gaskins 2009, fibre e ormoni riproduttivi", url: pm(19692496) },
-      { titolo: "Reed 2021, soia e ormoni maschili, meta-analisi", url: pm(33383165) },
+      { titolo: "Soia e ormoni maschili, meta-analisi 2021", url: pm(33383165) },
+      { titolo: "Alcol ed estrogeni nelle donne, revisione", url: pm(38878133) },
+      { titolo: "Fibre e ormoni riproduttivi, 2009", url: pm(19692496) },
     ],
   },
   gh: {
-    nome: "Ormone della crescita (GH)",
-    breve: "Ripara i tessuti, si rilascia soprattutto nel sonno profondo",
-    effetti: {
-      bene: "Recupero migliore di pelle e muscoli durante la notte.",
-      male: "Il picco notturno si riduce: recupero più lento e pelle meno riposata.",
+    nome: "GH",
+    breve: "Ormone della crescita: ripara i tessuti nel sonno",
+    effetti: { bene: "Recupero notturno migliore", male: "Recupero notturno ridotto" },
+    spiega: "Il grosso arriva nelle prime ore di sonno. Alcol e dolci la sera ne tolgono una parte.",
+    verso: 1,
+    su: {
+      titolo: "Lo aiutano",
+      cibi: cibi(
+        "Pollo, pesce, uova: aminoacidi",
+        "Tofu e legumi: aminoacidi vegetali",
+        "Yogurt greco la sera: proteine, pochi zuccheri",
+      ),
     },
-    spiega:
-      "Il grosso del rilascio avviene nelle prime ore di sonno. Alcol e pasti molto zuccherini la sera sono i due modi più efficaci per perderlo.",
-    alza: ["Sonno profondo", "Allenamento intenso", "Proteine"],
-    abbassa: ["Alcol la sera", "Dolci prima di dormire"],
+    giu: {
+      titolo: "Lo frenano",
+      cibi: cibi(
+        "Alcol la sera: lo riduce durante il sonno",
+        "Dolci e gelato prima di dormire: insulina alta",
+        "Cene molto abbondanti: digestione nel sonno",
+      ),
+    },
     mito: {
-      falso: "Alzare il GH da adulti fa crescere in altezza o allarga la mascella.",
-      vero: "A cartilagini chiuse non si cresce più. Prenderlo senza prescrizione è pericoloso.",
+      falso: "Alzarlo da adulti allarga la mascella.",
+      vero: "A crescita finita non succede. Prenderlo senza prescrizione è pericoloso.",
     },
     prova: "forte",
-    nota: "Il calo del 70% con l'alcol viene da uno studio controllato su sole 5 persone; altri vanno nella stessa direzione.",
-    fonti: [{ titolo: "Prinz 1980, alcol, sonno e GH", url: pm(7419664) }],
+    nota: "Lo studio più citato sull’alcol misura −70%, ma su 5 persone.",
+    fonti: [{ titolo: "Alcol, sonno e GH, 1980", url: pm(7419664) }],
   },
   igf1: {
     nome: "IGF-1",
-    breve: "Il braccio operativo del GH: fa crescere muscoli e pelle",
-    effetti: {
-      bene: "Dalle proteine: costruisce muscolo.",
-      male: "Spinto da latte e insulina insieme: più sebo e pori ostruiti in chi è predisposto.",
+    breve: "Fa crescere muscoli e pelle",
+    effetti: { bene: "Costruisce muscolo", male: "Più sebo, pori ostruiti" },
+    spiega: "Aiuta i muscoli. Con latte e molti zuccheri insieme spinge anche il sebo.",
+    verso: 0,
+    su: {
+      titolo: "Lo alzano",
+      cibi: cibi(
+        "Latte: l’aumento più documentato",
+        "Whey, yogurt, formaggi: proteine del latte",
+        "Carne, pesce, uova: proteine complete",
+        "Dolci e bibite: l’insulina ne libera di più",
+      ),
     },
-    spiega:
-      "È a doppio taglio. Le proteine lo alzano e i muscoli ringraziano. Ma latte e whey insieme a tanti zuccheri stimolano anche le ghiandole sebacee.",
-    alza: ["Proteine in generale", "Latte e whey", "Insulina alta"],
-    abbassa: ["Diete povere di proteine", "Digiuno prolungato"],
+    giu: {
+      titolo: "Lo abbassano",
+      cibi: cibi("Nessun cibo da solo: scende con poche proteine o digiuni lunghi"),
+    },
     prova: "media",
-    nota: "L'associazione tra latte e acne è costante ma osservazionale. Per yogurt e formaggi è più debole.",
-    fonti: [{ titolo: "Juhl 2018, latticini e acne, 78.529 persone", url: pm(30096883) }],
+    nota: "Il legame tra latte e acne è costante ma solo osservato. Per yogurt e formaggi è più debole.",
+    fonti: [
+      { titolo: "Latte e IGF-1, revisione 2009", url: pm(19746296) },
+      { titolo: "Latticini e acne, 78.529 persone", url: pm(30096883) },
+    ],
   },
   adh: {
-    nome: "Vasopressina (ADH)",
+    nome: "Vasopressina",
     breve: "Decide quanta acqua trattieni",
-    effetti: {
-      bene: "Liquidi in equilibrio: guance asciutte, contorni netti.",
-      male: "Il corpo trattiene acqua: viso, palpebre e dita gonfie, soprattutto al mattino.",
+    effetti: { bene: "Viso più asciutto", male: "Viso e palpebre gonfi" },
+    spiega: "È l’effetto più rapido sul viso: si vede la mattina dopo e rientra in 1 o 2 giorni.",
+    verso: -1,
+    su: {
+      titolo: "La alzano",
+      cibi: cibi(
+        "Ramen e salsa di soia: spesso oltre 5 g di sale",
+        "Salumi: sale concentrato",
+        "Pizza: sale in impasto, sugo e mozzarella",
+        "Patatine e snack in busta: sale e poca acqua",
+        "Alcol: prima la spegne, poi rimbalza",
+      ),
     },
-    spiega:
-      "Quando mangi salato il corpo conserva acqua per diluire il sodio. È l'effetto sul viso più rapido che esista: si vede il mattino dopo e rientra in 1-2 giorni.",
-    alza: ["Sale: salumi, chips, salsa di soia, pizza", "Bere poco", "Rimbalzo dopo l'alcol"],
-    abbassa: ["Bere con regolarità", "Potassio: patate, verdure, banane, legumi"],
-    mito: {
-      falso: "Bere meno acqua sgonfia il viso.",
-      vero: "Fa l'opposto: il corpo ne trattiene di più.",
+    giu: {
+      titolo: "La abbassano",
+      cibi: cibi(
+        "Acqua: la abbassa in fretta",
+        "Patate e banane: potassio, smaltisce il sale",
+        "Spinaci e verdure: potassio e acqua",
+        "Fagioli e lenticchie: potassio",
+      ),
     },
+    mito: { falso: "Bere meno sgonfia il viso.", vero: "Fa l’opposto: il corpo trattiene di più." },
     prova: "media",
-    nota: "Che il sale faccia conservare acqua è misurato. Quanto si veda sul viso cambia molto da persona a persona.",
+    nota: "Quanto si veda sul viso cambia molto da persona a persona.",
     fonti: [
-      { titolo: "Rakova 2017, sale e ritenzione d'acqua", url: pm(28414302) },
-      { titolo: "Sale e copeptina (marcatore di ADH) nelle donne", url: pm(25405024) },
+      { titolo: "Sale e ritenzione d’acqua, 2017", url: pm(28414302) },
+      { titolo: "Sale e copeptina nelle donne", url: pm(25405024) },
     ],
   },
   grelina: {
     nome: "Grelina",
     breve: "Il segnale della fame",
-    effetti: {
-      bene: "Resti sazio a lungo: è più facile restare definiti senza sforzo.",
-      male: "La fame torna presto e spinge verso snack salati o dolci.",
+    effetti: { bene: "Sazietà lunga", male: "Fame che torna presto" },
+    spiega: "Sale prima dei pasti e scende dopo. Quanto resta bassa dipende da cosa hai mangiato.",
+    verso: -1,
+    su: {
+      titolo: "La fanno tornare presto",
+      cibi: cibi(
+        "Bibite e succhi: calorie che non saziano",
+        "Dolci e cereali da colazione: pochi grammi di proteine",
+        "Snack in busta: si mangiano in fretta",
+        "Pane bianco da solo: poche fibre",
+      ),
     },
-    spiega:
-      "Sale prima dei pasti e scende dopo. Proteine e fibre la tengono bassa per ore; zuccheri e cibi ultra-processati molto meno.",
-    alza: ["Saltare i pasti", "Dormire poco", "Snack zuccherati"],
-    abbassa: ["35 g o più di proteine", "Fibre", "Cibi da masticare"],
+    giu: {
+      titolo: "La tengono bassa",
+      cibi: cibi(
+        "Pollo, pesce, uova: da 35 g di proteine in su",
+        "Yogurt greco: proteine",
+        "Legumi: proteine e fibre",
+        "Patate lesse: tra i cibi più sazianti",
+      ),
+    },
     prova: "forte",
-    nota: "L'effetto delle proteine è chiaro nel singolo pasto. Sul lungo periodo gli studi non sono conclusivi.",
-    fonti: [{ titolo: "Kohanmoo 2020, proteine e ormoni dell'appetito", url: pm(32768415) }],
+    nota: "Chiaro nel singolo pasto, meno sul lungo periodo.",
+    fonti: [{ titolo: "Proteine e appetito, meta-analisi 2020", url: pm(32768415) }],
   },
   t3: {
-    nome: "Ormone tiroideo (T3)",
-    breve: "Regola il metabolismo e la crescita dei capelli",
-    effetti: {
-      bene: "Iodio, selenio ed energia bastano: capelli e pelle hanno ciò che serve.",
-      male: "Pasto povero di micronutrienti. Se è la norma: capelli fragili, pelle secca, freddo.",
+    nome: "T3",
+    breve: "Ormone tiroideo: metabolismo e capelli",
+    effetti: { bene: "Nutre capelli e pelle", male: "Poco iodio e selenio" },
+    spiega: "Un pasto solo non lo cambia: qui conta se dai alla tiroide quello che usa.",
+    verso: 1,
+    su: {
+      titolo: "Lo sostengono",
+      cibi: cibi(
+        "Merluzzo, cozze, vongole: iodio e selenio",
+        "Uova, latte, yogurt: iodio",
+        "Noci del Brasile: selenio, ne bastano 1 o 2",
+        "Sale iodato: al posto del normale, non in più",
+      ),
     },
-    spiega:
-      "La tiroide ha bisogno di iodio e selenio. Mangiare troppo poco per settimane abbassa il T3: è uno dei motivi per cui le diete estreme fanno perdere capelli.",
-    alza: ["Pesce, uova, latticini", "Sale iodato, in piccole dosi", "Mangiare abbastanza"],
-    abbassa: ["Diete molto ipocaloriche", "Carenza di iodio o selenio"],
+    giu: {
+      titolo: "Lo frenano",
+      cibi: cibi(
+        "Mangiare troppo poco: scende in poche settimane",
+        "Alghe kelp: troppo iodio blocca la tiroide",
+      ),
+    },
     mito: {
       falso: "Tante noci del Brasile fanno bene alla tiroide.",
-      vero: "Una o due al giorno bastano. Molte di più portano a un eccesso di selenio, che fa cadere i capelli.",
+      vero: "Troppo selenio fa cadere i capelli.",
     },
     prova: "media",
-    nota: "Un singolo pasto non cambia il T3. Qui valutiamo solo se dà alla tiroide i nutrienti che usa.",
-    fonti: [],
+    nota: "Le diete estreme fanno perdere capelli anche per questo.",
+    fonti: [{ titolo: "Eccesso di iodio e tiroide, revisione 2019", url: pm(30891786) }],
   },
   melatonina: {
     nome: "Melatonina",
     breve: "Dà il via al sonno",
-    effetti: {
-      bene: "Sonno più profondo: occhiaie meno visibili e sguardo più aperto.",
-      male: "Ti addormenti più tardi o dormi peggio: occhi gonfi e pelle spenta.",
+    effetti: { bene: "Sonno migliore, meno occhiaie", male: "Sonno peggiore, più occhiaie" },
+    spiega: "Alcol e caffeina rovinano il sonno anche se ti addormenti subito.",
+    verso: 1,
+    su: {
+      titolo: "La favoriscono",
+      cibi: cibi(
+        "Kiwi: due la sera, studi piccoli",
+        "Succo di amarene: studi piccoli e discordi",
+        "Noci: ne contengono un po’",
+        "Mandorle, semi, spinaci: magnesio",
+      ),
     },
-    spiega:
-      "Alcol e caffeina rovinano il sonno anche quando ti addormenti subito. Con 400 mg di caffeina l'effetto si vede ancora 6 ore dopo.",
-    alza: ["Buio e orari regolari", "Cena non troppo tardi", "Magnesio: semi, spinaci, mandorle"],
-    abbassa: ["Caffeina dal pomeriggio", "Alcol la sera", "Schermi luminosi di notte"],
+    giu: {
+      titolo: "La frenano",
+      cibi: cibi(
+        "Caffè ed energy drink: disturbano fino a 6 ore dopo",
+        "Tè, cola, cioccolato fondente: caffeina, in dose minore",
+        "Alcol la sera: sonno spezzato",
+        "Cene pesanti: digestione nel sonno",
+      ),
+    },
     prova: "forte",
-    nota: "Solido su caffeina e alcol, più debole su magnesio e fibre.",
+    nota: "Solide su caffeina e alcol, deboli sui cibi che la favoriscono.",
     fonti: [
-      { titolo: "Drake 2013, caffeina 0, 3 e 6 ore prima di dormire", url: pm(24235903) },
-      { titolo: "Alcol e melatonina, studio in doppio cieco", url: pm(8370699) },
+      { titolo: "Caffeina 0, 3 e 6 ore prima di dormire, 2013", url: pm(24235903) },
+      { titolo: "Alcol e melatonina, 1993", url: pm(8370699) },
+      { titolo: "Amarene e melatonina, 20 persone", url: pm(22038497) },
     ],
   },
 };
@@ -228,87 +367,61 @@ export type AreaInfo = {
 
 export const AREAS: Record<AreaId, AreaInfo> = {
   viso: {
-    nome: "Viso e gonfiore",
+    nome: "Viso",
     obiettivo: "Viso meno gonfio",
-    tempi: "Si vede in 6-24 ore",
-    testi: {
-      bene: "Pochi liquidi trattenuti: guance asciutte e zigomi più leggibili.",
-      neutro: "Nessun gonfiore evidente in arrivo.",
-      male: "Aspettati guance e palpebre più gonfie al risveglio. Rientra in 1-2 giorni.",
-    },
+    tempi: "domattina",
+    testi: { bene: "Meno gonfio", neutro: "Nessun gonfiore", male: "Più gonfio" },
   },
   mascella: {
-    nome: "Mascella e definizione",
-    obiettivo: "Lineamenti più definiti",
-    tempi: "Si vede in settimane",
-    testi: {
-      bene: "Sazia senza picchi: ripetuto, aiuta a tenere pulita la linea della mandibola.",
-      neutro: "Non aiuta e non ostacola la definizione.",
-      male: "Picchi e fame di ritorno: ripetuto, coprono la mandibola con grasso e liquidi.",
-    },
+    nome: "Mascella",
+    obiettivo: "Mascella definita",
+    tempi: "settimane",
+    testi: { bene: "Linea più pulita", neutro: "Non cambia", male: "Meno definita" },
   },
   pelle: {
     nome: "Pelle",
     obiettivo: "Pelle più pulita",
-    tempi: "Si vede in 4-12 settimane",
-    testi: {
-      bene: "Poca spinta sul sebo e nutrienti utili al collagene.",
-      neutro: "Impatto minimo su sebo e imperfezioni.",
-      male: "Più sebo e infiammazione: se sei predisposto all'acne, ripeterlo spesso si nota.",
-    },
+    tempi: "1-3 mesi",
+    testi: { bene: "Meno sebo", neutro: "Non cambia", male: "Più sebo e imperfezioni" },
   },
   sguardo: {
-    nome: "Sguardo e occhiaie",
+    nome: "Occhi",
     obiettivo: "Meno occhiaie",
-    tempi: "Si vede domattina",
-    testi: {
-      bene: "Favorisce un sonno profondo: occhi più aperti e riposati.",
-      neutro: "Non dovrebbe cambiare il tuo sonno.",
-      male: "Sonno peggiore e liquidi sotto gli occhi: occhiaie più marcate.",
-    },
+    tempi: "domattina",
+    testi: { bene: "Più riposati", neutro: "Non cambiano", male: "Occhiaie più visibili" },
   },
   capelli: {
     nome: "Capelli",
     obiettivo: "Capelli più forti",
-    tempi: "Si vede in 2-4 mesi",
-    testi: {
-      bene: "Proteine, zinco e iodio: tutto quello che serve al follicolo.",
-      neutro: "Qualcosa c'è, ma non è un pasto che nutre i capelli.",
-      male: "Quasi niente di utile al follicolo. La calvizie genetica però non dipende dal cibo.",
-    },
+    tempi: "2-4 mesi",
+    testi: { bene: "Nutriti", neutro: "Nutriti poco", male: "Non li nutre" },
   },
   muscoli: {
     nome: "Muscoli",
-    obiettivo: "Più massa muscolare",
-    tempi: "Si vede in 6-12 settimane",
-    testi: {
-      bene: "Abbastanza proteine per far crescere i muscoli, se ti alleni.",
-      neutro: "Mantiene, ma non spinge la crescita.",
-      male: "Troppo poche proteine, o alcol che ne blocca l'uso.",
-    },
+    obiettivo: "Più muscoli",
+    tempi: "6-12 settimane",
+    testi: { bene: "Crescono, se ti alleni", neutro: "Si mantengono", male: "Crescita frenata" },
   },
 };
 
-export const AREA_ORDER: AreaId[] = ["viso", "mascella", "pelle", "sguardo", "capelli", "muscoli"];
+export const AREA_ORDER: AreaId[] = ["viso", "sguardo", "pelle", "mascella", "muscoli", "capelli"];
 
 export const testoArea = (id: AreaId, v: number) =>
   AREAS[id].testi[v >= 12 ? "bene" : v <= -12 ? "male" : "neutro"];
 
-export const testoOrmone = (id: HormoneId, v: number) =>
-  v >= 12
-    ? HORMONES[id].effetti.bene
-    : v <= -12
-      ? HORMONES[id].effetti.male
-      : "Questo pasto lo sposta poco: nessun effetto visibile.";
+export const testoOrmone = ({ id, valore, livello }: Pick<HormoneResult, "id" | "valore" | "livello">) => {
+  if (id === "testosterone" && livello === "su" && valore < 0) return "Androgeni su, più sebo";
+  return valore >= 12 ? HORMONES[id].effetti.bene : valore <= -12 ? HORMONES[id].effetti.male : "Si muove poco";
+};
 
 /** Riferimenti giornalieri per un adulto. tipo "max": meglio starci sotto. */
 export const RIFERIMENTI = [
-  { key: "salt", nome: "Sale", unit: "g", rif: 5, tipo: "max", fonte: "limite OMS" },
-  { key: "freeSugar", nome: "Zuccheri liberi", unit: "g", rif: 50, tipo: "max", fonte: "limite OMS" },
-  { key: "satFat", nome: "Grassi saturi", unit: "g", rif: 22, tipo: "max", fonte: "10% delle calorie" },
-  { key: "protein", nome: "Proteine", unit: "g", rif: 75, tipo: "min", fonte: "riferimento adulto" },
-  { key: "fiber", nome: "Fibre", unit: "g", rif: 25, tipo: "min", fonte: "EFSA" },
-  { key: "potassium", nome: "Potassio", unit: "mg", rif: 3500, tipo: "min", fonte: "EFSA e OMS" },
-  { key: "omega3", nome: "Omega-3 (EPA+DHA)", unit: "g", rif: 0.25, tipo: "min", fonte: "EFSA" },
-  { key: "zinc", nome: "Zinco", unit: "mg", rif: 10, tipo: "min", fonte: "riferimento adulto" },
+  { key: "salt", nome: "Sale", unit: "g", rif: 5, tipo: "max" }, // OMS
+  { key: "freeSugar", nome: "Zuccheri liberi", unit: "g", rif: 50, tipo: "max" }, // OMS
+  { key: "satFat", nome: "Grassi saturi", unit: "g", rif: 22, tipo: "max" }, // 10% delle calorie
+  { key: "protein", nome: "Proteine", unit: "g", rif: 75, tipo: "min" },
+  { key: "fiber", nome: "Fibre", unit: "g", rif: 25, tipo: "min" }, // EFSA
+  { key: "potassium", nome: "Potassio", unit: "mg", rif: 3500, tipo: "min" }, // EFSA e OMS
+  { key: "omega3", nome: "Omega-3", unit: "g", rif: 0.25, tipo: "min" }, // EFSA, EPA + DHA
+  { key: "zinc", nome: "Zinco", unit: "mg", rif: 10, tipo: "min" },
 ] as const;
