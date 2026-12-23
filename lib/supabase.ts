@@ -34,13 +34,19 @@ export async function db() {
   });
 }
 
-export type Utente = { id: string; email: string };
+/** `condiviso`: il login è nato in un'altra app dello stesso progetto Supabase. */
+export type Utente = { id: string; email: string; condiviso: boolean };
 
 export const utente = cache(async (): Promise<Utente | null> => {
   if (!configurato()) return null;
   const { data } = await (await db()).auth.getClaims();
   const c = data?.claims;
-  return c?.sub ? { id: c.sub, email: typeof c.email === "string" ? c.email : "" } : null;
+  if (!c?.sub) return null;
+  return {
+    id: c.sub,
+    email: typeof c.email === "string" ? c.email : "",
+    condiviso: c.app_metadata?.origine !== "hormon-detector",
+  };
 });
 
 export async function richiediUtente(): Promise<Utente> {

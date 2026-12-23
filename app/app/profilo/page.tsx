@@ -29,9 +29,13 @@ export default async function PaginaProfilo() {
           <ModuloPassword />
         </div>
         <div>
-          <h2 className="mb-2 text-2xl">Elimina account</h2>
-          <p className="mb-5 text-testo-2">Cancella subito account, pasti e miniature. Non si può annullare.</p>
-          <ModuloElimina />
+          <h2 className="mb-2 text-2xl">{u.condiviso ? "Elimina i tuoi dati" : "Elimina account"}</h2>
+          <p className="mb-5 text-testo-2">
+            {u.condiviso
+              ? "Cancella subito pasti, miniature e preferenze. Il login resta attivo, perché lo usi anche in un’altra app. Non si può annullare."
+              : "Cancella subito account, pasti e miniature. Non si può annullare."}
+          </p>
+          <ModuloElimina testo={u.condiviso ? "Elimina i miei dati" : "Elimina account e pasti"} />
         </div>
       </section>
       <Link href="/privacy" className="flex min-h-11 items-center justify-self-start text-testo-2 underline-offset-4 hover:underline">

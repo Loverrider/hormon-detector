@@ -111,7 +111,9 @@ end;
 $$;
 
 -- Cancellazione account -------------------------------------------------------
--- Elimina l'utente che la chiama; pasti, profilo e contatori vanno via a cascata.
+-- Il progetto Supabase può ospitare altre app con gli stessi account: il login si
+-- elimina solo se è nato qui (lo segna hd-signup), altrimenti vanno via solo i dati
+-- di Hormon Detector.
 
 create function public.hd_delete_account()
 returns void
@@ -123,7 +125,14 @@ begin
   if auth.uid() is null then
     raise exception 'non autenticato';
   end if;
-  delete from auth.users where id = auth.uid();
+
+  delete from public.hd_meals where user_id = auth.uid();
+  delete from public.hd_profiles where id = auth.uid();
+  -- Il conteggio di oggi resta, così cancellare i dati non azzera il limite AI.
+  delete from public.hd_ai_usage where user_id = auth.uid() and giorno < current_date;
+
+  delete from auth.users
+  where id = auth.uid() and raw_app_meta_data ->> 'origine' = 'hormon-detector';
 end;
 $$;
 

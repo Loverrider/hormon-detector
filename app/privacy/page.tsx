@@ -15,7 +15,7 @@ const SEZIONI = [
   },
   {
     t: "Dove stanno i dati",
-    p: "Il sito è ospitato da Vercel e il database da Supabase. Ogni riga del database è leggibile solo da chi l’ha creata.",
+    p: "Il sito è ospitato da Vercel e il database da Supabase. Ogni utente può leggere solo i propri dati.",
   },
   {
     t: "Iscrizione",
@@ -27,7 +27,7 @@ const SEZIONI = [
   },
   {
     t: "Cancellare tutto",
-    p: "Dal profilo puoi eliminare l’account: pasti, miniature e preferenze spariscono subito dal database.",
+    p: "Dal profilo puoi eliminare l’account: pasti, miniature e preferenze spariscono subito dal database. Se il login è nato in un’altra app collegata, quello resta.",
   },
 ];
 

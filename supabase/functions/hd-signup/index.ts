@@ -61,7 +61,13 @@ Deno.serve(async (req) => {
 
   const creato = await admin("/auth/v1/admin/users", {
     method: "POST",
-    body: JSON.stringify({ email, password, email_confirm: true }),
+    body: JSON.stringify({
+      email,
+      password,
+      email_confirm: true,
+      // Dice a hd_delete_account() che questo login appartiene a Hormon Detector.
+      app_metadata: { origine: "hormon-detector" },
+    }),
   });
   if (creato.ok) return json({ ok: true });
   const errore = await creato.json().catch(() => null);

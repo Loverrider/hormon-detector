@@ -74,7 +74,7 @@ export function ModuloPassword() {
   );
 }
 
-export function ModuloElimina() {
+export function ModuloElimina({ testo }: { testo: string }) {
   const [stato, azione, attesa] = useActionState<Stato, FormData>(eliminaAccount, null);
   return (
     <form action={azione} className="grid max-w-sm gap-4">
@@ -84,7 +84,7 @@ export function ModuloElimina() {
       </label>
       <Esito stato={stato} />
       <button className="btn btn-vetro justify-self-start" disabled={attesa}>
-        {attesa ? "Elimino" : "Elimina account e pasti"}
+        {attesa ? "Elimino" : testo}
       </button>
     </form>
   );
