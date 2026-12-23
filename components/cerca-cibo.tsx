@@ -24,29 +24,33 @@ function esamina(nome: string): Voce | null {
   return { nome, grammi: food.porzione, ormoni };
 }
 
+function cerca(testo: string): string[] {
+  const q = piatto(testo.trim());
+  if (q.length < 2) return [];
+  const nomi = FOODS.map((f) => ({ nome: f.nome, p: [f.nome, ...f.alias].map(piatto) }));
+  const inizia = nomi.filter(({ p }) => p.some((x) => x.startsWith(q)));
+  const contiene = nomi.filter(({ p }) => p.some((x) => !x.startsWith(q) && x.includes(q)));
+  const letto = leggiTesto(testo)?.voci.map((v) => v.nome) ?? [];
+  return [...new Set([...inizia, ...contiene].map((x) => x.nome).concat(letto))].slice(0, 6);
+}
+
 /** Un cibo alla volta: quali ormoni alza e quali abbassa in una porzione. */
 export function CercaCibo() {
   const [testo, setTesto] = useState("");
   const [nome, setNome] = useState("Pizza margherita");
   const voce = useMemo(() => esamina(nome)!, [nome]);
+  const trovati = useMemo(() => cerca(testo), [testo]);
 
-  const trovati = useMemo(() => {
-    const q = piatto(testo.trim());
-    if (q.length < 2) return [];
-    const nomi = FOODS.map((f) => ({ f, p: [f.nome, ...f.alias].map(piatto) }));
-    const inizia = nomi.filter(({ p }) => p.some((x) => x.startsWith(q)));
-    const contiene = nomi.filter(({ p }) => p.some((x) => !x.startsWith(q) && x.includes(q)));
-    const letto = leggiTesto(testo)?.voci.map((v) => v.nome) ?? [];
-    return [...new Set([...inizia, ...contiene].map(({ f }) => f.nome).concat(letto))].slice(0, 6);
-  }, [testo]);
-
-  function scegli(n: string) {
-    setNome(n);
-    setTesto("");
+  // Il risultato segue quello che scrivi; i suggerimenti servono solo a cambiarlo.
+  function scrivi(t: string) {
+    setTesto(t);
+    const primo = cerca(t)[0];
+    if (primo) setNome(primo);
   }
-  function invia(e: FormEvent) {
+  function invia(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (trovati[0]) scegli(trovati[0]);
+    // Su telefono chiude la tastiera, che copre il risultato.
+    e.currentTarget.querySelector("input")?.blur();
   }
 
   const gruppi = [
@@ -64,7 +68,7 @@ export function CercaCibo() {
         <input
           id="cibo"
           value={testo}
-          onChange={(e) => setTesto(e.target.value)}
+          onChange={(e) => scrivi(e.target.value)}
           autoComplete="off"
           enterKeyHint="search"
           placeholder="Cerca un cibo"
@@ -72,10 +76,10 @@ export function CercaCibo() {
         />
       </form>
       <div role="status">
-        {testo.trim().length >= 2 && (
+        {testo.trim().length >= 2 && trovati.length !== 1 && (
           <div className="mt-3 flex flex-wrap gap-2">
             {trovati.map((n) => (
-              <button key={n} type="button" className="pillola" onClick={() => scegli(n)}>
+              <button key={n} type="button" className="pillola" aria-pressed={n === nome} onClick={() => setNome(n)}>
                 {n}
               </button>
             ))}
@@ -84,8 +88,8 @@ export function CercaCibo() {
         )}
       </div>
 
-      <div className="mt-8" aria-live="polite">
-        <p className="text-2xl font-bold tracking-tight">
+      <div className="mt-8">
+        <p aria-live="polite" className="text-2xl font-bold tracking-tight">
           {voce.nome} <span className="text-lg font-normal tracking-normal text-testo-2">{voce.grammi} g</span>
         </p>
         {gruppi.length === 0 ? (
