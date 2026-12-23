@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type AreaId, type HormoneId, analizza, suggerimenti } from "./engine";
-import { FOODS, leggiTesto } from "./foods";
+import { FOODS, leggiTesto, somma } from "./foods";
 import { EMPTY, type Momento, applyManual } from "./nutrients";
 
 const pasto = (testo: string, momento: Momento = "pranzo") => {
@@ -80,6 +80,34 @@ describe("motore ormonale", () => {
     expect(medio).toBeGreaterThan(giu + 8);
     expect(medio).toBeLessThan(top - 15);
     expect(giu).toBeLessThan(35);
+  });
+
+  it("è severo con i dolci, ma non con la frutta e senza bocciare una porzione", () => {
+    for (const t of ["tiramisù", "gelato", "crostata", "torta"]) expect(pasto(t, "merenda").a.punteggio, t).toBeLessThan(45);
+    expect(pasto("2 mele", "merenda").a.punteggio).toBeGreaterThanOrEqual(60);
+    for (const f of FOODS.filter((x) => x.categoria === "dolci")) {
+      expect(analizza(somma([{ food: f, grammi: f.porzione }]), "merenda").punteggio, f.nome).toBeGreaterThanOrEqual(30);
+    }
+    // La freccia segue il valore: se l'insulina è contro, vuol dire che sale.
+    for (const f of FOODS) {
+      const o = analizza(somma([{ food: f, grammi: f.porzione }]), "merenda").ormoni.find((x) => x.id === "insulina")!;
+      if (o.valore <= -12) expect(o.livello, f.nome).toBe("su");
+    }
+    // Un dolce dopo un buon pasto lo abbassa, non lo rovina.
+    const cena = pasto("salmone, riso e zucchine", "cena").a.punteggio;
+    const conDolce = pasto("salmone, riso, zucchine e tiramisù", "cena").a.punteggio;
+    expect(conDolce).toBeLessThan(cena - 5);
+    expect(conDolce).toBeGreaterThanOrEqual(60);
+  });
+
+  it("più zuccheri liberi non alzano mai il voto", () => {
+    const base = leggiTesto("yogurt greco")!.nutrienti;
+    let prima = Infinity;
+    for (let x = 0; x <= 80; x += 2) {
+      const v = analizza({ ...base, freeSugar: x, sugar: base.sugar + x, carbs: base.carbs + x, gi: 60 }, "merenda").punteggio;
+      expect(v).toBeLessThanOrEqual(prima);
+      prima = v;
+    }
   });
 
   it("più sale vuol dire viso più gonfio, sempre", () => {

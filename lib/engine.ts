@@ -76,13 +76,17 @@ export function analizza(
 
   const picco = ramp(cg, 18, 60);
   const piccoForte = ramp(cg, 28, 70);
+  // Zuccheri liberi: quelli aggiunti, più miele e succhi. L'OMS suggerisce di stare sotto i 25 g al giorno: a quella quota siamo
+  // già a tre quarti dell'effetto. La frutta intera non c'entra: i suoi zuccheri non sono liberi.
+  const dolce = sat(n.freeSugar - 3, 15);
 
   // Insulina --------------------------------------------------------------------
   const insulina = new Conto();
-  if (n.kcal > 40) insulina.add("Glicemia stabile", 34 * (1 - ramp(cg, 8, 25)));
+  // Un dolce con indice glicemico moderato non è un pasto stabile: il premio cala con gli zuccheri.
+  if (n.kcal > 40) insulina.add("Glicemia stabile", 34 * (1 - ramp(cg, 8, 25)) * (1 - ramp(n.freeSugar, 3, 15)));
   insulina
     .add("Picco di glucosio", -85 * picco)
-    .add(`${g(n.freeSugar)} di zuccheri liberi`, -28 * ramp(n.freeSugar, 10, 45));
+    .add(`${g(n.freeSugar)} di zuccheri liberi`, -52 * dolce);
   if (n.carbs > 15) {
     insulina
       .add(`${g(n.fiber)} di fibre`, 24 * sat(n.fiber, 9))
@@ -151,7 +155,7 @@ export function analizza(
   const grelina = new Conto()
     .add(`${g(n.protein)} di proteine`, 44 * sat(n.protein, 26))
     .add(`${g(n.fiber)} di fibre`, 30 * sat(n.fiber, 9))
-    .add("Zuccheri: fame di ritorno", -30 * ramp(n.freeSugar, 15, 50))
+    .add("Zuccheri: fame di ritorno", -40 * dolce)
     .add("Cibo ultra-processato", -38 * n.upf)
     .add("Glicemia che scende in fretta", -14 * piccoForte)
     .add("Alcol: più appetito", -12 * ramp(n.alcohol, 8, 30));
@@ -186,7 +190,7 @@ export function analizza(
   const dir = (x: number, soglia = 12): HormoneResult["livello"] =>
     x >= soglia ? "su" : x <= -soglia ? "giu" : "stabile";
   const livelli: Record<HormoneId, HormoneResult["livello"]> = {
-    insulina: spintaInsulina > 0.45 ? "su" : "stabile",
+    insulina: spintaInsulina > 0.45 || v.insulina <= -12 ? "su" : "stabile",
     cortisolo: dir(-v.cortisolo),
     testosterone:
       sesso === "f" && piccoForte > 0.35 ? "su" : dir(v.testosterone),
@@ -217,7 +221,7 @@ export function analizza(
     .add("Insulina", 0.5 * v.insulina)
     .add("IGF-1", 0.2 * v.igf1)
     .add("Latticini", -16 * sat(n.dairyProtein, 15))
-    .add("Zuccheri: collagene più rigido", -14 * ramp(n.freeSugar, 15, 60))
+    .add("Zuccheri: collagene più rigido", -24 * dolce)
     .add("Alcol: pelle disidratata", -16 * ramp(n.alcohol, 10, 45))
     .add("Omega-3", 24 * sat(n.omega3, 1))
     .add("Vitamina C", 16 * sat(n.vitaminC, 60))
@@ -235,7 +239,7 @@ export function analizza(
     .add("Tiroide (T3)", 0.3 * v.t3)
     .add("Cortisolo", 0.2 * v.cortisolo)
     .add("Pasto povero di micronutrienti", -18 * n.upf)
-    .add("Zuccheri", -8 * ramp(n.freeSugar, 15, 60));
+    .add("Zuccheri", -10 * dolce);
 
   const muscoli = new Conto()
     .add(`${g(n.protein)} di proteine`, 62 * ramp(n.protein, 8, 38))
