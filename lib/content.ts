@@ -385,10 +385,10 @@ export const AREAS: Record<AreaId, AreaInfo> = {
     testi: { bene: "Meno sebo", neutro: "Non cambia", male: "Più sebo e imperfezioni" },
   },
   sguardo: {
-    nome: "Occhi",
+    nome: "Occhi (occhiaie)",
     obiettivo: "Meno occhiaie",
     tempi: "domattina",
-    testi: { bene: "Più riposati", neutro: "Non cambiano", male: "Occhiaie più visibili" },
+    testi: { bene: "Occhiaie meno visibili", neutro: "Le occhiaie non cambiano", male: "Occhiaie più visibili" },
   },
   capelli: {
     nome: "Capelli",

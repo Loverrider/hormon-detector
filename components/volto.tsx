@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import type { Valori, Volto as Tela } from "@/lib/volto";
 
 /**
- * Il volto a linee di livello. La tela nasce e muore con il componente; se WebGL manca o cade
+ * Il volto della scansione. La tela nasce e muore con il componente; se WebGL manca o cade
  * resta visibile l'immagine ferma del CSS.
  */
 export function Volto({ valori, className = "" }: { valori: Valori; className?: string }) {
@@ -23,22 +23,25 @@ export function Volto({ valori, className = "" }: { valori: Valori; className?: 
     let via = false;
     const canvas = document.createElement("canvas");
     // Il disegno si prepara dopo il primo dipinto: titolo e modulo non aspettano.
-    import("@/lib/volto").then(({ montaVolto }) => {
-      if (via) return;
-      dove.append(canvas);
-      tela.current = montaVolto(canvas, ultimi.current, () => {
-        canvas.remove();
-        delete dove.dataset.vivo;
-      });
-      if (tela.current) dove.dataset.vivo = "";
-      else canvas.remove();
-    });
+    const ferma = () => {
+      canvas.remove();
+      delete dove.dataset.vivo;
+    };
+    import("@/lib/volto")
+      .then(({ montaVolto }) => (via ? null : montaVolto(canvas, dove, ultimi.current, ferma)))
+      .then((v) => {
+        if (via || !v) return v?.smonta();
+        dove.append(canvas);
+        tela.current = v;
+        v.aggiorna(ultimi.current);
+        dove.dataset.vivo = "";
+      })
+      .catch(ferma); // senza rete o senza WebGL resta l'immagine
     return () => {
       via = true;
       tela.current?.smonta();
       tela.current = null;
-      canvas.remove();
-      delete dove.dataset.vivo;
+      ferma();
     };
   }, []);
 

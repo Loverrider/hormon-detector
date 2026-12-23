@@ -20,7 +20,7 @@ Una scansione del viso che emerge dal nero: linee di livello chiare, un solo col
 
 - **Colore = informazione.** L'interfaccia è bianca su nero sfumato. Rosso → verde compare solo dove c'è un voto, sempre con un segno e una parola.
 - **Carattere:** Mona Sans, una sola famiglia. Largo e pesante per numeri e titoli, normale per il resto.
-- **Un effetto solo:** il volto in WebGL. Si ridisegna quando cambia qualcosa, mai in continuazione. Senza WebGL resta un'immagine.
+- **Un effetto solo:** il volto in 3D con Three.js, caricato dopo il testo. Si gonfia, si asciuga e mostra le occhiaie secondo il pasto. Si ridisegna quando cambia qualcosa, mai in continuazione. Senza WebGL resta un'immagine.
 - **Vetro solo sulla barra in basso.** Il resto è piatto.
 
 ## Schermate

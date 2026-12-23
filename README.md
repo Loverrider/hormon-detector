@@ -40,7 +40,7 @@ Per la registrazione in locale, metti in `supabase/functions/.env` l'hash del se
 ## Dati di altri
 
 - Prodotti confezionati: [Open Food Facts](https://it.openfoodfacts.org), licenza [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Anche `data/prodotti.json` è sotto ODbL.
-- Geometria del viso (`lib/volto-dati.ts`): modello canonico di [MediaPipe](https://github.com/google-ai-edge/mediapipe), licenza Apache 2.0.
+- Testa del volto (`public/volto.bin`): media dei volti di base di [MakeHuman](https://github.com/makehumancommunity/makehuman), licenza CC0. Si rifà con `scripts/volto.mjs`.
 
 ## Messa in linea
 

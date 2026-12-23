@@ -61,6 +61,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Tutto, tranne i file del sito: codice, caratteri e le tre immagini fisse.
-  matcher: ["/((?!_next/|icon\\.svg$|volto\\.webp$|grana\\.png$).*)"],
+  // Tutto, tranne i file del sito: codice, caratteri, immagini fisse e geometria del volto.
+  matcher: ["/((?!_next/|icon\\.svg$|volto\\.(?:webp|bin)$|grana\\.png$).*)"],
 };
