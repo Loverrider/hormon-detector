@@ -267,6 +267,17 @@ const PRIMA_CONTA = new RegExp(
 );
 const DOPO_PESO = new RegExp(String.raw`^[\s:(-]*(${NUM})\s*${PESO}\b`);
 
+// Primi già conditi. Chi scrive "carbonara 100 g" intende la pasta a crudo, che nel
+// piatto finito pesa circa tre volte tanto.
+const PRIMI = new Set(["Pasta alla carbonara", "Pasta all'amatriciana", "Pasta al pomodoro", "Pasta al ragù", "Risotto"]);
+const BASI = new Set(["Pasta", "Pasta integrale", "Riso bianco", "Riso basmati", "Riso integrale", "Gnocchi"]);
+const RESA = 3.2;
+const MAX_CRUDO = 150;
+/** "penne [100 g] al" ragù */
+const BASE_POI_PRIMO = new RegExp(String.raw`^\s*(?:(${NUM})\s*${PESO}\s*)?(?:al |alla |all'|allo |ai |con (?:il |la )?)?$`);
+/** carbonara "[100 g] di" pasta */
+const PRIMO_POI_BASE = new RegExp(String.raw`^[\s:(-]*(?:con )?(?:(${NUM})\s*${PESO}\s*)?(?:di )?$`);
+
 const inNumero = (s: string) => NUMERI[s] ?? Number(s.replace(",", "."));
 
 function inGrammi(n: number, unita: string): number {
@@ -293,7 +304,7 @@ function pesoMisura(misura: string | undefined, food: Food): number {
 export function leggiTesto(testo: string): { voci: Voce[]; nutrienti: Nutrients } | null {
   const t = normalizza(testo).slice(0, 1200);
   const preso = new Array<boolean>(t.length).fill(false);
-  const trovati: { food: Food; start: number; end: number }[] = [];
+  const trovati: { food: Food; start: number; end: number; crudo?: number }[] = [];
 
   for (const { alias, food } of ALIAS) {
     let da = 0;
@@ -314,16 +325,38 @@ export function leggiTesto(testo: string): { voci: Voce[]; nutrienti: Nutrients 
   if (trovati.length === 0) return null;
   trovati.sort((a, b) => a.start - b.start);
 
+  // "Penne al ragù" e "carbonara 100 g di pasta" sono un piatto solo, non due.
+  for (let i = 0; i + 1 < trovati.length; ) {
+    const [a, b] = [trovati[i], trovati[i + 1]];
+    const tra = t.slice(a.end, b.start);
+    const m =
+      BASI.has(a.food.nome) && PRIMI.has(b.food.nome)
+        ? tra.match(BASE_POI_PRIMO)
+        : BASI.has(b.food.nome) && (PRIMI.has(a.food.nome) || a.food === b.food)
+          ? tra.match(PRIMO_POI_BASE)
+          : null;
+    if (!m) {
+      i++;
+      continue;
+    }
+    const food = PRIMI.has(b.food.nome) ? b.food : a.food;
+    const crudo = m[1] ? inGrammi(inNumero(m[1]), m[2]) : a.crudo;
+    trovati.splice(i, 2, { food, start: a.start, end: b.end, crudo });
+  }
+
   let confine = 0;
-  const voci = trovati.map(({ food, start, end }, i) => {
+  const voci = trovati.map(({ food, start, end, crudo }, i) => {
     const prima = t.slice(confine, start);
     const dopo = t.slice(end, trovati[i + 1]?.start ?? t.length);
     confine = end;
 
     let grammi: number;
+    const primo = PRIMI.has(food.nome);
     const pp = prima.match(PRIMA_PESO);
     const dp = dopo.match(DOPO_PESO);
-    if (pp) {
+    if (crudo !== undefined) {
+      grammi = primo ? crudo * RESA : crudo;
+    } else if (pp) {
       grammi = inGrammi(inNumero(pp[1]), pp[2]);
     } else if (dp) {
       grammi = inGrammi(inNumero(dp[1]), dp[2]);
@@ -333,6 +366,7 @@ export function leggiTesto(testo: string): { voci: Voce[]; nutrienti: Nutrients 
       const contato = c?.[1] !== undefined || c?.[2] !== undefined;
       grammi = contato ? (c?.[1] ? inNumero(c[1]) : 1) * pesoMisura(c?.[2], food) : food.porzione;
     }
+    if (primo && crudo === undefined && (pp || dp) && grammi < MAX_CRUDO) grammi *= RESA;
     return { food, grammi: Math.min(Math.max(grammi, 0), 3000) };
   });
 

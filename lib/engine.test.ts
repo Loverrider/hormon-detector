@@ -28,9 +28,17 @@ describe("lettura del testo", () => {
     expect(leggiTesto("Spaghetti alla carbonara")!.voci.map((v) => v.nome)).toEqual(["Pasta alla carbonara"]);
     expect(leggiTesto("latte di soia")!.voci.map((v) => v.nome)).toEqual(["Bevanda vegetale"]);
     expect(leggiTesto("pasta al pomodoro")!.voci).toHaveLength(1);
+    expect(leggiTesto("penne al ragù")!.voci).toEqual([{ nome: "Pasta al ragù", grammi: 320 }]);
+    expect(leggiTesto("pasta e fagioli")!.voci).toHaveLength(2);
+    expect(leggiTesto("pasta riso")!.voci).toHaveLength(2);
   });
   it("non trova alimenti dentro altre parole", () => {
     expect(leggiTesto("il tempo è bello")).toBeNull();
+    // I grammi dei primi si intendono a crudo.
+    for (const t of ["carbonara 100 g", "100 g di pasta alla carbonara", "carbonara 100 g di pasta", "carbonara con 100 g di spaghetti"]) {
+      expect(leggiTesto(t)!.voci, t).toEqual([{ nome: "Pasta alla carbonara", grammi: 320 }]);
+    }
+    expect(leggiTesto("carbonara 300 g")!.voci).toEqual([{ nome: "Pasta alla carbonara", grammi: 300 }]);
     expect(leggiTesto("xyz")).toBeNull();
   });
   it("gestisce accenti, litri e chili", () => {
