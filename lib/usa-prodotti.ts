@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Prodotto } from "./pasto";
+import type { Prodotto } from "./piatto";
 
 /** I prodotti confezionati stanno sul server: si chiedono solo mentre si scrive un nome. */
 export function useProdotti(nome: string): Prodotto[] {

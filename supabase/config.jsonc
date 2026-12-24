@@ -120,7 +120,7 @@
   // Email testing server. Emails sent with the local dev setup are not actually sent - rather, they
   // are monitored, and you can view the emails that would have been sent from the web interface.
   "local_smtp": {
-    "enabled": false,
+    "enabled": true,
     // Port to use for the email testing server web interface.
     "port": 54324,
     // Uncomment to expose additional ports for testing user applications that send emails.
@@ -186,11 +186,11 @@
     "enabled": true,
     // The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
     // in emails.
-    "site_url": "http://127.0.0.1:3000",
+    "site_url": "http://localhost:3000",
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["https://127.0.0.1:3000"],
+    "additional_redirect_urls": ["http://localhost:3000/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -258,7 +258,7 @@
       // addresses. If disabled, only the new email is required to confirm.
       "double_confirm_changes": true,
       // If enabled, users need to confirm their email address before signing in.
-      // Attivo come nei progetti hosted: gli iscritti passano da hd-signup, che li conferma.
+      // Attivo: chi si registra riceve un link e lo apre (supabase/templates/conferma.html).
       "enable_confirmations": true,
       // If enabled, users will need to reauthenticate or have logged in recently to change their password.
       "secure_password_change": false,
@@ -283,13 +283,17 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Gli stessi testi vanno messi nel progetto online: Authentication > Emails.
+      "template": {
+        "confirmation": {
+          "subject": "Conferma la tua email",
+          "content_path": "./supabase/templates/conferma.html"
+        },
+        "recovery": {
+          "subject": "Scegli una nuova password",
+          "content_path": "./supabase/templates/recupero.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -473,10 +477,7 @@
     // },
   },
 
-  "functions": {
-    // Fa da sé l'autenticazione, con un segreto condiviso con il server Next.js.
-    "hd-signup": { "verify_jwt": false }
-  },
+  "functions": {},
 
   "analytics": {
     "enabled": false,

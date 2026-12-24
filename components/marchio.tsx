@@ -11,9 +11,9 @@ export function Segno({ className = "size-7" }: { className?: string }) {
   );
 }
 
-export function Marchio({ href = "/app" }: { href?: string }) {
+export function Marchio({ href = "/cibi" }: { href?: string }) {
   return (
-    <Link href={href} className="inline-flex h-16 items-center gap-2.5 text-[1.0625rem] font-bold tracking-tight whitespace-nowrap font-stretch-[112%]">
+    <Link href={href} className="inline-flex h-14 items-center gap-2.5 text-[1.0625rem] font-bold tracking-tight whitespace-nowrap font-stretch-[112%]">
       <Segno />
       Hormon Detector
     </Link>

@@ -4,7 +4,7 @@ import { analizza, type HormoneId } from "./engine";
 import { FOODS, somma } from "./foods";
 import type { Momento } from "./nutrients";
 
-export type Posto = { nome: string; grammi: number; valore: number };
+export type Posto = { id: string; nome: string; grammi: number; valore: number };
 export type Classifica = Record<HormoneId, { su: Posto[]; giu: Posto[] }>;
 
 const QUANTI = 8;
@@ -33,7 +33,7 @@ export function classifica(): Classifica {
             return n <= 2;
           })
           .slice(0, QUANTI)
-          .map(({ food, o }) => ({ nome: food.nome, grammi: food.porzione, valore: o.valore }));
+          .map(({ food, o }) => ({ id: food.id, nome: food.nome, grammi: food.porzione, valore: o.valore }));
       };
       return [id, { su: primi("su"), giu: primi("giu") }];
     }),

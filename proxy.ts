@@ -1,9 +1,10 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { supabaseChiave, supabaseUrl } from "@/lib/ambiente";
 import { conScadenza } from "@/lib/scadenza";
 
 /** Le sole pagine che si aprono senza accesso. Tutto il resto è chiuso, comprese le pagine che verranno. */
-const APERTE = new Set(["/login", "/privacy"]);
+const APERTE = new Set(["/login", "/auth/callback", "/reset-password", "/privacy"]);
 
 /** Rinnova la sessione e ferma chi non ha fatto l'accesso, prima che la pagina venga costruita. */
 export async function proxy(request: NextRequest) {
@@ -18,13 +19,13 @@ export async function proxy(request: NextRequest) {
       );
     }
     const login = new URL("/login", request.url);
-    if (pathname.startsWith("/app/")) login.searchParams.set("da", pathname + search);
+    if (pathname !== "/") login.searchParams.set("da", pathname + search);
     // 303: qualunque cosa sia stata chiesta, si riparte con una lettura della pagina di accesso.
     return NextResponse.redirect(login, 303);
   };
 
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
+  const url = supabaseUrl();
+  const key = supabaseChiave();
   if (!url || !key) return aperta ? NextResponse.next() : ferma();
 
   let risposta = NextResponse.next({ request });

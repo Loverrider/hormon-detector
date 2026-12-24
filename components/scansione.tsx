@@ -1,11 +1,10 @@
 import { colore, conSegno } from "@/lib/colore";
-import { AREAS } from "@/lib/content";
-import type { AreaId } from "@/lib/engine";
 import type { Valori } from "@/lib/volto";
+import { type ZonaId, ZONA_NOME } from "@/lib/zone";
 import { Volto } from "./volto";
 
 /** Dove cade ogni zona: altezza nel riquadro, distanza dal centro e sporgenza, in centesimi della sua altezza. */
-const PUNTI: { id: AreaId; lato: "left" | "right"; alto: number; centro: number; sporge: number }[] = [
+const PUNTI: { id: ZonaId; lato: "left" | "right"; alto: number; centro: number; sporge: number }[] = [
   { id: "pelle", lato: "left", alto: 23, centro: 11, sporge: 0.75 },
   { id: "viso", lato: "left", alto: 60, centro: 17, sporge: 0.6 },
   { id: "capelli", lato: "right", alto: 9.5, centro: 12, sporge: 0.2 },
@@ -14,12 +13,12 @@ const PUNTI: { id: AreaId; lato: "left" | "right"; alto: number; centro: number;
 ];
 
 /** Il volto con le cinque zone che un pasto muove, ognuna collegata al suo punto. */
-export function Scansione({ valori, className = "aspect-[5/4]" }: { valori: Valori | null; className?: string }) {
+export function Scansione({ valori, etichetta, className = "aspect-[5/4]" }: { valori: Valori | null; etichetta?: string; className?: string }) {
   return (
     <div data-scansione className={`@container-size relative w-full ${className}`}>
       <Volto valori={valori ?? VUOTI} className="size-full" />
       {valori && (
-        <dl className="absolute inset-0">
+        <dl className="absolute inset-0" aria-label={etichetta}>
           {PUNTI.map(({ id, lato, alto, centro, sporge }) => {
             const v = valori[id] ?? 0;
             return (
@@ -32,9 +31,12 @@ export function Scansione({ valori, className = "aspect-[5/4]" }: { valori: Valo
                   width: `calc(50% - ${centro}cqh ${lato === "right" ? "-" : "+"} var(--giro-x, 0) * ${sporge}cqh)`,
                 }}
               >
-                <div className="shrink-0 leading-tight">
-                  <dt className="text-[0.8125rem] text-testo-2 @max-[24rem]:w-min [dl_.flex-row-reverse_&]:ml-auto">{AREAS[id].nome}</dt>
-                  <dd className="text-lg font-bold font-stretch-[112%] tabular-nums">{conSegno(v)}</dd>
+                <div className="scansione-voce shrink-0 leading-tight whitespace-nowrap">
+                  <dt className="text-[0.8125rem] text-testo-2">
+                    {id === "sguardo" && <span className="@max-[34rem]:hidden">Occhi (occhiaie)</span>}
+                    <span className={id === "sguardo" ? "@min-[34rem]:hidden" : ""}>{ZONA_NOME[id]}</span>
+                  </dt>
+                  <dd className="text-lg font-bold font-stretch-[112%]">{conSegno(v)}</dd>
                 </div>
                 <span className="h-px flex-1 bg-white/35" aria-hidden />
                 <span

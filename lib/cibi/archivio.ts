@@ -33,6 +33,8 @@ export const CATEGORIE = {
 export type Categoria = keyof typeof CATEGORIE;
 
 export type Food = {
+  /** Nome breve e stabile: sta negli indirizzi (/cibi/pizza-margherita) e nel database. */
+  id: string;
   nome: string;
   categoria: Categoria;
   /** Porzione italiana normale, in grammi. */
@@ -56,6 +58,9 @@ export function normalizza(s: string): string {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+/** "Pasta all'uovo" diventa "pasta-all-uovo". */
+export const breve = (nome: string) => normalizza(nome).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 const nomi = (nome: string, altri: string) => [...new Set([nome, ...altri.split("|")].map(normalizza).filter(Boolean))];
 
@@ -88,7 +93,7 @@ function semplici(): Food[] {
     };
     for (const [k, v] of Object.entries(x)) if (EXTRA[k]) per100[EXTRA[k]] = v;
     out.push({
-      nome, categoria, porzione: Number(porzione), pezzo: x.pz ?? Number(porzione),
+      id: breve(nome), nome, categoria, porzione: Number(porzione), pezzo: x.pz ?? Number(porzione),
       alias: nomi(nome, altri), per100, ...(x.resa && { resa: x.resa }),
     });
   }
@@ -140,7 +145,7 @@ function composti(base: Map<string, Food>): Food[] {
     const primo = voci[0];
     const aCrudo = categoria === "primi" && primo.grammi >= 80 && PRIMI_A_CRUDO.test(primo.food.nome);
     out.push({
-      nome, categoria, porzione, pezzo: porzione, alias: nomi(nome, altri), per100,
+      id: breve(nome), nome, categoria, porzione, pezzo: porzione, alias: nomi(nome, altri), per100,
       ingredienti: voci.map((v) => v.food.nome),
       ...(regione && { regione }),
       ...(aCrudo && { resa: porzione / primo.grammi }),
@@ -152,5 +157,6 @@ function composti(base: Map<string, Food>): Food[] {
 const SEMPLICI = semplici();
 export const FOODS: Food[] = [...SEMPLICI, ...composti(new Map(SEMPLICI.map((f) => [f.nome, f])))];
 export const PER_NOME = new Map(FOODS.map((f) => [f.nome, f]));
+export const PER_ID = new Map(FOODS.map((f) => [f.id, f]));
 /** Quanti nomi diversi riconosce l'archivio. */
 export const N_NOMI = FOODS.reduce((n, f) => n + f.alias.length, 0);

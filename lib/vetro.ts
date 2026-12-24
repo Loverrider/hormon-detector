@@ -4,7 +4,7 @@
  * il vetro smerigliato del CSS. Mentre si scorre non gira nessun codice: lavora solo il compositore.
  */
 const BORDO = 22; // px di vetro curvo
-const FORZA = 46; // spostamento massimo, in px
+export const FORZA = 46; // spostamento massimo, in px
 const SCELTA = "vetro";
 
 type ConMarche = Navigator & { userAgentData?: { brands: { brand: string }[] } };

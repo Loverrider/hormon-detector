@@ -27,8 +27,16 @@ const nextConfig: NextConfig = {
       ],
     },
   ],
-  // La vecchia pagina pubblica dei cibi ora sta dentro all'app.
-  redirects: async () => [{ source: "/ormoni", destination: "/app/cibi", permanent: false }],
+  // Gli indirizzi di prima portano alle sezioni nuove.
+  redirects: async () =>
+    [
+      ["/ormoni", "/analisi"],
+      ["/app", "/cibi"],
+      ["/app/cibi", "/cibi"],
+      ["/app/diario", "/diario"],
+      ["/app/pasto/:id", "/diario/:id"],
+      ["/app/profilo", "/profilo"],
+    ].map(([source, destination]) => ({ source, destination, permanent: false })),
   turbopack: {
     rules: {
       "*.css": {

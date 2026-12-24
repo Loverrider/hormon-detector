@@ -9,6 +9,7 @@
     "lint": "eslint",
     "test": "vitest run lib",
     "test:accesso": "node --test e2e/accesso.test.mjs",
+    "test:database": "node --test e2e/database.test.mjs",
     "prova": "node e2e/prova.mjs"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
     "@types/react": "^19",

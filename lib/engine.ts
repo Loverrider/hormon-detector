@@ -1,6 +1,8 @@
 import { type Momento, type Nutrients, sanitize } from "./nutrients";
 
 export type Sesso = "m" | "f" | "n";
+export const FASCE = ["14-17", "18-24", "25-34", "35-49", "50+"] as const;
+export type Fascia = (typeof FASCE)[number];
 export type HormoneId =
   | "insulina" | "cortisolo" | "testosterone" | "estradiolo" | "gh" | "igf1"
   | "adh" | "grelina" | "t3" | "melatonina";
@@ -67,8 +69,13 @@ export function analizza(
   momento: Momento,
   sesso: Sesso = "n",
   obiettivi: readonly string[] = [],
+  eta: Fascia | null = null,
 ): Analisi {
   const n = sanitize(input);
+  // Chi pesa meno risente di più della stessa caffeina: sotto i 18 anni conta il 30% in più.
+  const caffeina = n.caffeine * (eta === "14-17" ? 1.3 : 1);
+  // Dopo i 50 anni i muscoli rispondono meno: servono più proteine per lo stesso effetto.
+  const perMuscoli = n.protein / (eta === "50+" ? 1.3 : 1);
   const cg = caricoGlicemico(n);
   const tardi = TARDI[momento];
   const insaturi = n.fat - n.satFat;
@@ -96,7 +103,7 @@ export function analizza(
 
   // Cortisolo -------------------------------------------------------------------
   const cortisolo = new Conto()
-    .add(`${mg(n.caffeine)} di caffeina`, -(momento === "colazione" ? 16 : 34) * sat(n.caffeine, 140))
+    .add(`${mg(n.caffeine)} di caffeina`, -(momento === "colazione" ? 16 : 34) * sat(caffeina, 140))
     .add("Glicemia che sale e scende", -30 * piccoForte)
     .add(`${g(n.salt)} di sale`, -22 * ramp(n.salt, 2.5, 7))
     .add(`${g(n.alcohol)} di alcol`, -14 * ramp(n.alcohol, 15, 60))
@@ -172,7 +179,7 @@ export function analizza(
   // Melatonina ------------------------------------------------------------------
   const fCaf = { colazione: 0.08, pranzo: 0.45, merenda: 0.9, cena: 1.2, notte: 1.3 }[momento];
   const melatonina = new Conto()
-    .add(`${mg(n.caffeine)} di caffeina a quest’ora`, -72 * sat(n.caffeine, 90) * fCaf)
+    .add(`${mg(n.caffeine)} di caffeina a quest’ora`, -72 * sat(caffeina, 90) * fCaf)
     .add("Alcol: sonno spezzato", -48 * ramp(n.alcohol, 8, 40) * (0.4 + 0.6 * tardi))
     .add("Digestione pesante di notte", -28 * ramp(n.kcal, 800, 1500) * tardi)
     .add("Grassi saturi e zuccheri la sera", -16 * ramp(n.satFat + n.freeSugar, 15, 60) * tardi)
@@ -242,11 +249,11 @@ export function analizza(
     .add("Zuccheri", -10 * dolce);
 
   const muscoli = new Conto()
-    .add(`${g(n.protein)} di proteine`, 62 * ramp(n.protein, 8, 38))
+    .add(`${g(n.protein)} di proteine`, 62 * ramp(perMuscoli, 8, 38))
     .add("Testosterone", 0.3 * v.testosterone)
     .add("GH", 0.15 * v.gh)
     .add("Alcol: meno sintesi proteica", -32 * ramp(n.alcohol, 15, 60));
-  if (n.kcal > 250) muscoli.add("Poche proteine", -24 * (1 - ramp(n.protein, 8, 20)));
+  if (n.kcal > 250) muscoli.add("Poche proteine", -24 * (1 - ramp(perMuscoli, 8, 20)));
 
   const aree: Record<AreaId, Conto> = { viso, mascella, pelle, sguardo, capelli, muscoli };
   const pesi: Record<AreaId, number> = {
@@ -315,8 +322,9 @@ export function suggerimenti(
   momento: Momento,
   sesso: Sesso,
   obiettivi: readonly string[],
+  eta: Fascia | null = null,
 ): Suggerimento[] {
-  const base = analizza(n, momento, sesso, obiettivi);
+  const base = analizza(n, momento, sesso, obiettivi, eta);
   const principale = (momento === "pranzo" || momento === "cena") && n.kcal > 150;
   const prove: { id: string; titolo: string; dettaglio: string; se: boolean; cambia: Partial<Nutrients> }[] = [
     {
@@ -378,7 +386,7 @@ export function suggerimenti(
     },
     {
       id: "alcol",
-      titolo: "Salta l'alcol",
+      titolo: "Salta l’alcol",
       dettaglio: "Aiuta GH, sonno e gonfiore",
       se: n.alcohol > 5,
       cambia: { alcohol: 0, kcal: Math.max(0, n.kcal - 7 * n.alcohol) },
@@ -403,7 +411,7 @@ export function suggerimenti(
     .filter((p) => p.se)
     .map(({ id, titolo, dettaglio, cambia }) => {
       const dopo = sanitize({ ...n, ...cambia });
-      const nuova = analizza(dopo, momento, sesso, obiettivi);
+      const nuova = analizza(dopo, momento, sesso, obiettivi, eta);
       let area: AreaId = "viso";
       let max = -Infinity;
       nuova.aree.forEach((a, i) => {

@@ -1,20 +1,24 @@
 # Hormon Detector
 
-Scrivi o fotografi un pasto e vedi come muove 10 ormoni e cosa cambia su viso, mascella, pelle, sguardo, capelli e muscoli.
+Scrivi o fotografi un pasto e vedi come muove 10 ormoni e cosa cambia su viso, mascella, pelle, occhiaie e capelli.
 
 Next.js 16, Supabase (login e database), Claude tramite Vercel AI Gateway.
 
 ## Come funziona
 
 1. **Lettura.** Prima si prova con l'archivio: 664 cibi e piatti italiani con circa 3.000 nomi (`lib/cibi/`) e 4.213 prodotti confezionati (`data/prodotti.json`). L'AI (`lib/ai.ts`) serve solo per le foto e per le parole che l'archivio non conosce; se non risponde, si va avanti con quello che l'archivio ha capito. Le quantità inserite a mano vincono sempre.
-2. **Calcolo.** `lib/engine.ts` ricava ormoni, effetti e punteggio dai nutrienti. È deterministico, gira anche nel browser (cursori ed esempi della pagina di accesso) e ha i suoi test.
+2. **Calcolo.** `lib/engine.ts` ricava ormoni, effetti e punteggio dai nutrienti. È deterministico, gira anche nel browser (porzioni e simulazioni) e ha i suoi test.
 3. **Testi e fonti.** `lib/content.ts` contiene schede, limiti delle prove e studi.
 
-Nel database si salvano solo i nutrienti: i punteggi si ricalcolano ogni volta, quindi cambiando il motore si aggiorna anche il diario.
+Le pagine ricalcolano i punteggi dai nutrienti salvati, quindi cambiando il motore si aggiorna anche il diario.
+
+## Sezioni
+
+`/cibi` (archivio e schede), `/pasto` (comporre e salvare), `/diario` (giorni e pasti), `/analisi` (andamento, ormoni, zone), `/profilo`. I vecchi indirizzi `/app/…` portano a quelli nuovi (`next.config.ts`).
 
 ## Accesso
 
-Senza accesso si aprono solo `/login` e `/privacy`. Lo decide `proxy.ts`, che è chiuso in partenza: una pagina nuova è riservata finché non la si aggiunge all'elenco. Le API rispondono 401. Ogni pagina ricontrolla l'utente per conto suo e il database ha le sue regole per riga.
+Senza accesso si aprono solo `/login`, `/reset-password`, `/auth/callback` e `/privacy`. Lo decide `proxy.ts`, che è chiuso in partenza: una pagina nuova è riservata finché non la si aggiunge all'elenco. Le API rispondono 401. Ogni pagina ricontrolla l'utente per conto suo e il database ha le sue regole per riga. La sessione sta in cookie che il codice del browser non può leggere: il browser non parla mai direttamente con Supabase.
 
 I risultati sono stime a scopo informativo, non misure e non consigli medici.
 
@@ -26,12 +30,10 @@ npx supabase start            # database e login in locale
 cp .env.example .env.local    # URL e chiave li stampa il comando sopra
 npm run dev
 npm test && npm run lint
-npm run build && npm run test:accesso   # nessuno entra senza accesso
+npm run test:database                   # schema, regole per riga e limiti su un Postgres vero in memoria
+npm run build && npm run test:accesso   # nessuno entra senza accesso, ognuno vede solo i suoi pasti
 npm run prova                           # il sito con un account e due settimane di pasti finti, senza Supabase
 ```
-
-Per la registrazione in locale, metti in `supabase/functions/.env` l'hash del segreto:
-`HD_SIGNUP_SECRET_SHA256=$(printf %s "$HD_SIGNUP_SECRET" | sha256sum | cut -d' ' -f1)`.
 
 ## Aggiornare i prodotti confezionati
 
@@ -44,8 +46,13 @@ Per la registrazione in locale, metti in `supabase/functions/.env` l'hash del se
 
 ## Messa in linea
 
-- Applica `supabase/migrations`.
-- Pubblica `hd-signup` senza verifica JWT, sostituendo `__HD_SIGNUP_SECRET_SHA256__` con l'hash del segreto. La funzione crea account già confermati, perché l'SMTP predefinito di Supabase scrive solo ai membri del team. Con un SMTP proprio si possono aggiungere verifica dell'email e recupero password.
-- Su Vercel imposta `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` e `HD_SIGNUP_SECRET`.
+Serve un progetto Supabase tutto suo: lo schema usa nomi comuni (`profiles`, `meals`, `foods`).
 
-Limiti AI: 20 letture al giorno per persona e 300 in totale, in `hd_consume_ai()`.
+1. Applica `supabase/migrations`.
+2. In Authentication → URL Configuration metti l'indirizzo del sito come Site URL e `https://<sito>/auth/callback` fra i Redirect URLs.
+3. In Authentication → Email Templates incolla `supabase/templates/conferma.html` (Confirm signup) e `recupero.html` (Reset password).
+4. Configura un SMTP proprio. Quello predefinito di Supabase scrive solo ai membri del team: senza, chi si registra non riceve il link.
+5. Password minima di 8 caratteri, conferma dell'email attiva.
+6. Su Vercel imposta `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `NEXT_PUBLIC_SITE_URL`.
+
+Limiti AI: 20 letture al giorno per persona e 300 in totale, nella migrazione.

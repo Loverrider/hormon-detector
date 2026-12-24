@@ -502,6 +502,10 @@ export function daVoci(voci: Voce[]): { voci: Voce[]; nutrienti: Nutrients } {
   return { voci: note.map((v) => ({ nome: v.food.nome, grammi: v.grammi })), nutrienti: somma(note) };
 }
 
+/** Il cibo che si chiama proprio così, articoli e plurali a parte. Per gli ingredienti che scrive l'AI. */
+export const riconosci = (nome: string): Food | undefined =>
+  PER_NOME.get(nome) ?? cerca(spezza(nome).filter((x) => x.tipo === "parola").map((x) => x.t));
+
 /** Suggerimenti mentre si scrive: prima chi comincia così, poi chi lo contiene. */
 export function suggerisci(testo: string, quanti = 6): Food[] {
   const q = normalizza(testo);

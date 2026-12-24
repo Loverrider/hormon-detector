@@ -4,18 +4,24 @@
   --color-nero: #050506;
   --color-piano: #131417;
   --color-piano-2: #1e1f23;
-  --color-filo: #26272b;
+  --color-scheda: #111215;
+  --color-filo: rgb(255 255 255 / 0.08);
   --color-testo: #f4f5f6;
   --color-testo-2: #b6b9be;
   --color-testo-3: #8f9398;
   --color-pos: #2ccfa2;
+  --color-occhio: #ff9d5c;
   --color-neg: #ff5148;
   --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
   --ease-liquido: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-foglio: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-molla: linear(0, 0.06 4%, 0.24 9%, 0.62 19%, 0.86 28%, 0.98 36%, 1.035 44%, 1.04 50%, 1.02 62%, 1.003 78%, 1);
 }
 
 :root {
+  /* Quanto spazio prende la barra in basso, bordo del telefono compreso. */
+  --sotto: max(0.9rem, env(safe-area-inset-bottom));
+  --barra: calc(4.125rem + var(--sotto));
   color-scheme: dark;
   interpolate-size: allow-keywords;
   scrollbar-color: #3a3b40 transparent;
@@ -33,6 +39,11 @@ body {
   font-size: 1.0625rem;
   line-height: 1.5;
   overflow-x: clip;
+}
+@media (width < 48rem) {
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
 }
 
 @layer base {
@@ -82,7 +93,7 @@ body {
   height: min(100%, max(56rem, 100svh));
   background:
     url("/grana.png"),
-    radial-gradient(120% 90% at 50% -10%, #26272c 0%, #141519 42%, var(--color-nero) 78%);
+    radial-gradient(120% 90% at 50% -10%, #1e1f23 0%, #101114 42%, var(--color-nero) 78%);
 }
 
 .salta {
@@ -100,25 +111,39 @@ body {
   /* Numeri e voti: larghi e pesanti. */
   .cifra {
     font-stretch: 125%;
-    font-weight: 850;
-    letter-spacing: -0.065em;
-    line-height: 0.78;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 0.82;
+  }
+  /* Titolo di un gruppo: maiuscoletto tenue. */
+  .titoletto {
+    color: var(--color-testo-3);
+    font-size: 0.75rem;
+    font-stretch: 100%;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.35;
+    text-transform: uppercase;
   }
 
+  /* Bottoni: pieno, piano, critico. Ognuno ha riposo, passaggio, fuoco, pressione, spento e attesa. */
   .btn {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 3rem;
-    padding: 0 1.4rem;
-    border-radius: 999px;
+    padding: 0 1.25rem;
+    border-radius: 12px;
     font-weight: 650;
-    white-space: nowrap;
+    text-align: center;
+    line-height: 1.2;
+    user-select: none;
     transition:
-      transform 0.25s var(--ease-liquido),
-      background-color 0.2s,
-      opacity 0.2s;
+      transform 0.2s var(--ease-liquido),
+      background-color 0.15s,
+      opacity 0.15s;
   }
   .btn:active:not(:disabled) {
     transform: scale(0.98);
@@ -126,126 +151,438 @@ body {
   .btn:disabled {
     opacity: 0.4;
   }
+  .btn[data-attesa]:disabled {
+    opacity: 1;
+  }
   .btn-pieno {
+    min-height: 3.25rem;
     background: var(--color-testo);
     color: var(--color-nero);
-  }
-  .btn-pieno:hover:not(:disabled) {
-    background: #fff;
+    font-weight: 700;
   }
   .btn-piano {
-    background: rgb(255 255 255 / 0.11);
+    background: var(--color-piano-2);
+    box-shadow: inset 0 0 0 1px var(--color-filo), inset 0 1px 0 rgb(255 255 255 / 0.06);
   }
-  .btn-piano:hover:not(:disabled) {
-    background: rgb(255 255 255 / 0.17);
+  .btn-critico {
+    background: rgb(255 81 72 / 0.14);
+    color: #ff7a72;
+  }
+  @media (hover: hover) {
+    .btn-pieno:hover:not(:disabled) {
+      background: #fff;
+    }
+    .btn-piano:hover:not(:disabled) {
+      background: #2a2b30;
+    }
+    .btn-critico:hover:not(:disabled) {
+      background: rgb(255 81 72 / 0.22);
+    }
+  }
+  /* In attesa il testo resta al suo posto, invisibile: la larghezza non cambia. */
+  .btn[data-attesa] > .btn-testo {
+    opacity: 0;
+  }
+  .btn-testo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .btn-giro {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.35rem;
+    height: 1.35rem;
+    margin: -0.675rem;
+    border: 2.5px solid color-mix(in srgb, currentColor 28%, transparent);
+    border-top-color: currentColor;
+    border-radius: 50%;
+    animation: gira 0.7s linear infinite;
   }
 
+  /* Campo: etichetta sopra, 48px, bordo che si vede anche a riposo. */
   .campo {
     width: 100%;
     min-height: 3rem;
-    padding: 0.65rem 1rem;
-    border-radius: 16px;
-    background: var(--color-piano);
-    box-shadow: inset 0 0 0 1px #34353a;
-    transition: box-shadow 0.2s;
+    padding: 0.6rem 0.9rem;
+    border-radius: 12px;
+    background: #0a0b0d;
+    box-shadow: inset 0 0 0 1px #565960;
+    font-size: 1.0625rem;
+    transition: box-shadow 0.15s;
   }
   .campo::placeholder,
   .campo *::placeholder {
     color: var(--color-testo-3);
+    opacity: 1;
   }
   .campo:is(input):focus,
   .campo:not(input):focus-within {
     outline: none;
     box-shadow: inset 0 0 0 2px var(--color-testo);
   }
+  .campo[aria-invalid="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--color-neg);
+  }
+  .campo[aria-invalid="true"]:focus {
+    box-shadow: inset 0 0 0 2px var(--color-neg);
+  }
 
-  /* Scelta singola o multipla: radio, checkbox, bottoni */
-  .pillola {
-    display: inline-flex;
+  /* Contenitore di righe o controlli affini. */
+  .gruppo {
+    border: 1px solid var(--color-filo);
+    border-radius: 16px;
+    background: var(--color-piano);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    overflow: clip;
+  }
+  .gruppo > li + li {
+    border-top: 1px solid var(--color-filo);
+  }
+  .gruppo :focus-visible {
+    border-radius: 14px;
+    outline-offset: -3px;
+  }
+  .riga {
+    display: flex;
+    width: 100%;
+    min-height: 3.5rem;
     align-items: center;
-    gap: 0.45rem;
-    min-height: 2.75rem;
-    padding: 0 1rem;
-    border-radius: 999px;
-    color: var(--color-testo-2);
-    font-weight: 550;
+    gap: 0.85rem;
+    padding: 0.6rem 1rem;
     text-align: left;
-    background: rgb(255 255 255 / 0.09);
-    transition:
-      background-color 0.2s,
-      color 0.2s;
+    line-height: 1.3;
   }
-  .pillola:hover {
-    color: var(--color-testo);
-    background: rgb(255 255 255 / 0.15);
+  :is(a, button, summary, label).riga {
+    transition: background-color 0.15s;
   }
-  .pillola:has(input:checked),
-  .pillola[aria-pressed="true"] {
-    color: var(--color-nero);
-    background: var(--color-testo);
+  :is(a, button, summary, label).riga:active {
+    background: rgb(255 255 255 / 0.07);
   }
-  .pillola:has(input:focus-visible) {
-    outline: 2px solid var(--color-testo);
-    outline-offset: 3px;
+  @media (hover: hover) {
+    :is(a, button, summary, label).riga:hover {
+      background: rgb(255 255 255 / 0.04);
+    }
   }
 
-  /* Suggerimenti: su telefono una riga sola che si scorre col dito, così la pagina sotto non salta. */
+  /* Scelta unica fra poche voci affiancate. */
+  .segmenti {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 14px;
+    background: #0a0b0d;
+    box-shadow: inset 0 0 0 1px var(--color-filo);
+  }
+  .segmento {
+    position: relative;
+    display: grid;
+    min-height: 2.75rem;
+    place-items: center;
+    padding: 0 0.25rem;
+    border-radius: 11px;
+    color: var(--color-testo-2);
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    transition: color 0.15s, background-color 0.15s;
+  }
+  .segmento:is([aria-current], [aria-pressed="true"], :has(input:checked)) {
+    background: #2d2e34;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+    color: var(--color-testo);
+    font-weight: 700;
+  }
+  .segmento:has(input:focus-visible),
+  .ancora:has(input:focus-visible) {
+    outline: 2px solid var(--color-testo);
+    outline-offset: 2px;
+  }
+
+  /* Ancora domestica: una misura che si riconosce a occhio, i grammi in secondo piano. */
+  .ancora {
+    position: relative;
+    display: grid;
+    min-height: 4.5rem;
+    grid-template-columns: 1.75rem minmax(0, 1fr);
+    align-content: center;
+    align-items: start;
+    column-gap: 0.7rem;
+    padding: 0.7rem 0.8rem;
+    border-radius: 12px;
+    background: rgb(255 255 255 / 0.035);
+    box-shadow: inset 0 0 0 1px var(--color-filo);
+    line-height: 1.25;
+    text-align: left;
+    transition: background-color 0.15s, box-shadow 0.15s;
+  }
+  /* Tre affiancate: icona sopra, testo un filo più piccolo. */
+  .ancora-alta {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    row-gap: 0.4rem;
+    padding: 0.65rem 0.6rem;
+    font-size: 0.9375rem;
+  }
+  @media (width < 22rem) {
+    .ancora-alta {
+      padding-inline: 0.45rem;
+    }
+  }
+  .ancora:is([aria-pressed="true"], :has(input:checked)) {
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: inset 0 0 0 2px var(--color-testo);
+  }
+
+  /* Suggerimenti: una riga sola che si scorre col dito. */
   .fila {
     display: flex;
-    flex-wrap: wrap;
     gap: 0.5rem;
+    margin-inline: calc(var(--bordo, 1.25rem) * -1);
+    padding-inline: var(--bordo, 1.25rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
   }
-  @media (width < 40rem) {
-    .fila {
-      flex-wrap: nowrap;
-      margin-inline: -1.25rem;
-      padding-inline: 1.25rem;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .fila > * {
-      flex-shrink: 0;
-      max-width: 16rem;
+  .fila > * {
+    flex-shrink: 0;
+  }
+  .giorno {
+    display: grid;
+    min-width: 2.75rem;
+    min-height: 4.75rem;
+    justify-items: center;
+    align-content: center;
+    gap: 1px;
+    border-radius: 14px;
+    transition: background-color 0.15s;
+  }
+  a.giorno:hover {
+    background: rgb(255 255 255 / 0.05);
+  }
+  .giorno[aria-current] {
+    background: var(--color-piano-2);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  }
+  .pillola {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0 0.9rem;
+    border-radius: 12px;
+    background: var(--color-piano);
+    box-shadow: inset 0 0 0 1px var(--color-filo);
+    color: var(--color-testo-2);
+    font-weight: 550;
+    white-space: nowrap;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .pillola:is([aria-pressed="true"], [aria-current], :has(input:checked)) {
+    background: #2d2e34;
+    color: var(--color-testo);
+  }
+  @media (hover: hover) {
+    .pillola:hover {
+      background: var(--color-piano-2);
+      color: var(--color-testo);
     }
   }
 
-  /* Tasto tondo piccolo: più e meno. */
+  /* Tasto quadrato da 44px: più, meno, chiudi. */
   .tasto {
     display: grid;
-    flex-shrink: 0;
-    place-items: center;
     width: 2.75rem;
     height: 2.75rem;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.09);
-    transition: background-color 0.2s;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--color-piano-2);
+    transition: background-color 0.15s, transform 0.2s var(--ease-liquido);
   }
-  .tasto:hover {
-    background: rgb(255 255 255 / 0.16);
+  .tasto:active {
+    transform: scale(0.94);
+  }
+  @media (hover: hover) {
+    .tasto:hover {
+      background: #2d2e34;
+    }
   }
 
-  /* Rimando dentro al testo: alto abbastanza per il dito, la riga si disegna al passaggio. */
+  /* Rimando dentro al testo: alto abbastanza per il dito. */
   .rimando {
     display: inline-flex;
-    align-items: center;
     min-height: 2.75rem;
+    align-items: center;
     color: var(--color-testo-2);
     text-decoration: underline;
-    text-decoration-color: rgb(255 255 255 / 0.28);
+    text-decoration-color: rgb(255 255 255 / 0.32);
     text-underline-offset: 0.3em;
     transition:
-      color 0.2s,
-      text-decoration-color 0.2s;
+      color 0.15s,
+      text-decoration-color 0.15s;
   }
   .rimando:hover {
     color: var(--color-testo);
     text-decoration-color: currentColor;
   }
 
-  /* Pannello piatto che stacca appena dal nero. */
-  .piano {
-    border-radius: 28px;
-    background: rgb(255 255 255 / 0.045);
+  /* Righe grigie mentre si carica: la stessa altezza di quello che arriva. */
+  .attesa {
+    border-radius: 8px;
+    background: rgb(255 255 255 / 0.07);
+    animation: respira 1.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes gira {
+  to {
+    rotate: 1turn;
+  }
+}
+@keyframes respira {
+  to {
+    opacity: 0.45;
+  }
+}
+
+/* Foglio dal basso. Su schermi larghi è una finestra al centro ------------------------------- */
+
+.foglio {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(88dvh, 46rem);
+  margin: 0 auto;
+  border: 1px solid var(--color-filo);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: #0d0e10;
+  color: inherit;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  overflow: hidden;
+  overscroll-behavior: contain;
+  transform: translateY(100%);
+  transition:
+    transform 0.42s var(--ease-foglio),
+    opacity 0.2s,
+    overlay 0.42s allow-discrete,
+    display 0.42s allow-discrete;
+}
+.foglio[open] {
+  display: flex;
+  flex-direction: column;
+  transform: none;
+}
+.foglio::backdrop {
+  background: rgb(0 0 0 / 0.66);
+  opacity: 0;
+  transition:
+    opacity 0.32s,
+    overlay 0.42s allow-discrete,
+    display 0.42s allow-discrete;
+}
+.foglio[open]::backdrop {
+  opacity: var(--velo, 1);
+}
+.foglio[data-tira],
+.foglio[data-tira]::backdrop {
+  transition: none;
+}
+@starting-style {
+  .foglio[open] {
+    transform: translateY(100%);
+  }
+  .foglio[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (width >= 48rem) {
+  .foglio {
+    inset: 0;
+    width: 32rem;
+    height: fit-content;
+    max-height: min(80dvh, 46rem);
+    margin: auto;
+    border-bottom: 1px solid var(--color-filo);
+    border-radius: 20px;
+    opacity: 0;
+    transform: translateY(12px);
+    transition-duration: 0.24s, 0.2s, 0.24s, 0.24s;
+  }
+  .foglio[open] {
+    opacity: 1;
+  }
+  @starting-style {
+    .foglio[open] {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+}
+.foglio-presa {
+  position: relative;
+  flex-shrink: 0;
+  touch-action: none;
+}
+@media (width < 48rem) {
+  .foglio-presa::before {
+    content: "";
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    width: 2.25rem;
+    height: 4px;
+    margin-left: -1.125rem;
+    border-radius: 9px;
+    background: rgb(255 255 255 / 0.26);
+  }
+}
+.foglio-corpo {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* L'azione della pagina: resta sopra alla barra finché il contenuto continua. */
+.azione {
+  position: sticky;
+  bottom: calc(var(--barra) + 0.75rem);
+  z-index: 30;
+}
+.azione::before {
+  content: "";
+  position: absolute;
+  inset: -0.75rem -0.5rem calc(var(--barra) * -1);
+  z-index: -1;
+  background: linear-gradient(to top, var(--color-nero) 55%, transparent);
+  pointer-events: none;
+}
+@media (width >= 64rem) {
+  .azione:not(.azione-piena)::before {
+    display: none;
+  }
+}
+/* Dove il browser lo sa dire, la sfumatura c'è solo mentre il pulsante è davvero sospeso sul testo. */
+@supports (container-type: scroll-state) {
+  .azione {
+    container-type: scroll-state;
+  }
+  .azione::before {
+    opacity: 0;
+  }
+  @container scroll-state(stuck: bottom) {
+    .azione::before {
+      opacity: 1;
+    }
   }
 }
 
@@ -263,6 +600,18 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+
+/* Le etichette attorno al volto: nome sopra al numero, sulla stessa riga quando il volto è piccolo. */
+@container (height < 12.5rem) {
+  .scansione-voce {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+  }
+  .scansione-voce dd {
+    font-size: 1rem;
+  }
 }
 
 /* Righe apribili ------------------------------------------------------------------------ */
@@ -354,7 +703,7 @@ input[type="range"]::-moz-range-thumb {
 
 .barra {
   position: fixed;
-  inset: auto 0 max(0.9rem, env(safe-area-inset-bottom));
+  inset: auto 0 var(--sotto);
   z-index: 40;
   display: flex;
   justify-content: center;
@@ -363,16 +712,20 @@ input[type="range"]::-moz-range-thumb {
 
 .vetro {
   position: relative;
-  width: min(100vw - 1.75rem, 27rem);
+  width: min(100vw - 1.25rem, 28rem);
   height: 4.125rem;
   border-radius: 999px;
   pointer-events: auto;
-  touch-action: manipulation;
+  /* Il dito trascina la lente: il browser non deve scorrere, selezionare o aprire menu. */
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
   box-shadow: 0 14px 34px -10px rgb(0 0 0 / 0.75);
-  transition: scale 0.5s var(--ease-molla);
+  transition: transform 0.45s var(--ease-molla);
 }
-.vetro:active {
-  scale: 1.02;
+.vetro[data-preso] {
+  transform: scale(1.015);
 }
 .vetro-lente,
 .vetro-corpo,
@@ -432,48 +785,117 @@ input[type="range"]::-moz-range-thumb {
 .barra-voci {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   height: 100%;
   padding: 0.3rem;
 }
 .barra-voci a {
   position: relative;
   display: flex;
+  height: 100%;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.1rem;
-  height: 100%;
+  gap: 0.15rem;
   border-radius: 999px;
-  font-size: 0.8125rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.2;
+  -webkit-user-drag: none;
 }
-.barra-scelta {
+/* Quello che sta sotto alla lente si accende e cresce appena: solo opacity e transform. */
+.barra-voci a > * {
+  opacity: 0.66;
+  transition: opacity 0.16s, transform 0.28s var(--ease-molla);
+}
+.barra-voci a[data-sotto] > * {
+  opacity: 1;
+}
+.vetro[data-preso] a[data-sotto] > svg {
+  transform: scale(1.14) translateY(-1px);
+}
+
+/* La goccia: la lente che segue il dito. Larga quanto una voce, si sposta in percentuale di sé stessa. */
+.goccia {
   position: absolute;
   inset: 0.3rem auto 0.3rem 0.3rem;
-  width: calc((100% - 0.6rem) / 4);
+  width: calc((100% - 0.6rem) / 5);
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.16);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
-  transition: transform 0.5s var(--ease-molla);
+  pointer-events: none;
+}
+.goccia::before,
+.goccia::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+.goccia::before {
+  background: linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.11));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.12);
+}
+/* Luce in più quando il vetro è agganciato al dito. */
+.goccia::after {
+  background:
+    radial-gradient(90% 70% at 28% 0%, rgb(255 255 255 / 0.42), transparent 60%),
+    radial-gradient(80% 60% at 76% 100%, rgb(255 255 255 / 0.22), transparent 62%);
+  box-shadow:
+    inset 0 1.5px 1px rgb(255 255 255 / 0.6),
+    inset 0 -1px 1px rgb(255 255 255 / 0.3),
+    0 4px 14px -2px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.vetro[data-preso] .goccia::after {
+  opacity: 1;
+  transition-duration: 0.12s;
 }
 
 /* Movimento e accessibilità ------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  .vetro,
-  .barra-scelta,
-  .btn,
-  .freccia,
-  .scorre,
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
   details::details-content {
-    transition: none;
+    transition: none !important;
   }
-  .vetro:active,
-  .btn:active:not(:disabled) {
-    scale: none;
+  .btn:active:not(:disabled),
+  .tasto:active,
+  .vetro[data-preso],
+  .vetro[data-preso] a[data-sotto] > svg {
     transform: none;
+  }
+  .btn-giro {
+    animation: respira 0.9s ease-in-out infinite alternate;
+  }
+  .attesa {
+    animation: none;
+  }
+}
+/* La stessa scelta, fatta a mano nel profilo e valida su questo dispositivo. */
+:root[data-movimento="ridotto"] {
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  details::details-content {
+    transition: none !important;
+  }
+  .btn:active:not(:disabled),
+  .tasto:active,
+  .vetro[data-preso],
+  .vetro[data-preso] a[data-sotto] > svg {
+    transform: none;
+  }
+  .btn-giro {
+    animation: respira 0.9s ease-in-out infinite alternate;
+  }
+  .attesa {
+    animation: none;
   }
 }
 
@@ -492,5 +914,66 @@ input[type="range"]::-moz-range-thumb {
   }
   .vetro-filo {
     background: #fff;
+  }
+}
+
+/* Casella di spunta: 24px disegnati, 44px di tocco. */
+.spunta {
+  position: relative;
+  display: grid;
+  width: 1.5rem;
+  height: 1.5rem;
+  flex-shrink: 0;
+  appearance: none;
+  place-items: center;
+  border-radius: 7px;
+  background: #0a0b0d;
+  box-shadow: inset 0 0 0 1px #6a6d74;
+  cursor: pointer;
+}
+.spunta::before {
+  content: "";
+  position: absolute;
+  inset: -0.625rem;
+}
+.spunta::after {
+  content: "";
+  width: 0.8rem;
+  height: 0.45rem;
+  margin-top: -0.2rem;
+  border: solid var(--color-nero);
+  border-width: 0 0 2.5px 2.5px;
+  opacity: 0;
+  rotate: -45deg;
+}
+.spunta:checked {
+  background: var(--color-testo);
+  box-shadow: none;
+}
+.spunta:checked::after {
+  opacity: 1;
+}
+.spunta[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--color-neg);
+}
+
+.avvisi {
+  bottom: calc(var(--barra) + 0.75rem);
+}
+/* Dove c'è il pulsante fisso, l'avviso sta sopra e non lo copre. */
+@media (width < 64rem) {
+  body:has(.azione) .avvisi {
+    bottom: calc(var(--barra) + 5rem);
+  }
+}
+.avviso {
+  transition:
+    opacity 0.2s,
+    translate 0.3s var(--ease-liquido);
+}
+@starting-style {
+  .avviso {
+    opacity: 0;
+    translate: 0 0.75rem;
   }
 }

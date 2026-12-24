@@ -20,8 +20,8 @@ Farro;80;;340 13 66 2.5 8 2.2 0.4 0.01 40;k400 mg125 zn3 se12
 Quinoa;70;;368 14 60 3 7 6 0.7 0.01 53;k560 mg197 zn3.1 se8
 Couscous;70;cous cous;360 12.5 72 0.8 5 1.2 0.2 0.02 60;k170 mg45 zn0.9 se60
 Avena;50;farina d'avena|farina di avena|porridge di avena|overnight oats|fiocchi d'avena|fiocchi di avena|porridge|oatmeal;370 13.5 59 1 10 7 1.2 0.01 52;k400 mg138 zn3.6 se29
-Pane bianco;60;pane comune|filone|filoncino|michetta|panini|rosette|pane tostato|tartaruga|sfilatino|pane francese|pane|panino|pagnotta|ciabatta|baguette|rosetta;270 9 54 3 3 1.5 0.3 1.3 72;k110 mg22 zn0.8 se20
-Pane integrale;60;;243 10 43 3.5 7 3 0.5 1.2 55;k250 mg76 zn1.8 se30
+Pane bianco;70;pane comune|filone|filoncino|michetta|panini|rosette|pane tostato|tartaruga|sfilatino|pane francese|pane|panino|pagnotta|ciabatta|baguette|rosetta;270 9 54 3 3 1.5 0.3 1.3 72;k110 mg22 zn0.8 se20
+Pane integrale;70;;243 10 43 3.5 7 3 0.5 1.2 55;k250 mg76 zn1.8 se30
 Pancarré;50;pan bauletto|pane in cassetta;270 8 49 5 3.5 4 0.8 1.2 74;fs0.9 k120 mg24 upf1
 Focaccia;100;focaccia genovese|focaccia barese|focaccia al rosmarino|focaccine|focaccina|pizza bianca|schiacciata;310 8 45 2 2.5 11 1.8 1.9 70;k120 mg20 zn0.7 se18
 Gallette di riso;20;gallette|galletta;385 8 81 0.5 3.5 3 0.6 0.4 82;k260 mg120 zn2.5 upf0.4 pz9
@@ -47,11 +47,11 @@ Ravioli;160;ravioli ricotta e spinaci|ravioli di magro|mezzelune;10 34 2 2.5 6 3
 Farina bianca;50;farina|farina 00|farina 0|semola|semolino;10.5 74 1 2.2 1 0.2 0.01 70;k120 mg20 zn0.7 se15
 Riso soffiato;30;;6.5 86 1 1.2 0.8 0.2 0.8 85;k100 mg25 zn1 upf0.6
 Crusca;10;crusca d'avena|crusca di avena|crusca di frumento;16 26 2 35 6 1.1 0.02 40;k1180 mg450 zn5 se30
-Pane di segale;60;pane nero;7.5 43 3 7 1.5 0.2 1.3 55;k220 mg50 zn1.2 se18
-Pane ai cereali;60;pane multicereali|pane ai semi|pane ai 5 cereali;10 44 3 6 5 0.7 1.2 58;k220 mg60 zn1.5 se22
-Pane di semola;60;pane di altamura|pane pugliese|pane casereccio|pane toscano|pane cafone;9 54 2.5 3.5 1 0.2 1 68;k130 mg28 zn1 se25
-Pane senza glutine;60;;3.5 48 4 5 5 0.7 1.2 72;fs0.8 k90 mg18 upf0.7
-Pane all'olio;60;panino all'olio|panino al latte|pane al latte|pan brioche;8.5 50 5 3 7 1.5 1.3 72;fs0.6 k110 mg22 zn0.7 se18
+Pane di segale;70;pane nero;7.5 43 3 7 1.5 0.2 1.3 55;k220 mg50 zn1.2 se18
+Pane ai cereali;70;pane multicereali|pane ai semi|pane ai 5 cereali;10 44 3 6 5 0.7 1.2 58;k220 mg60 zn1.5 se22
+Pane di semola;70;pane di altamura|pane pugliese|pane casereccio|pane toscano|pane cafone;9 54 2.5 3.5 1 0.2 1 68;k130 mg28 zn1 se25
+Pane senza glutine;70;;3.5 48 4 5 5 0.7 1.2 72;fs0.8 k90 mg18 upf0.7
+Pane all'olio;70;panino all'olio|panino al latte|pane al latte|pan brioche;8.5 50 5 3 7 1.5 1.3 72;fs0.6 k110 mg22 zn0.7 se18
 Pane azzimo;40;azzime|azzima;10 80 1.5 3 1.4 0.2 0.1 70;k112 mg25 zn0.7
 Pane carasau;30;carasau|pane guttiau|carta musica;11 76 2 4 1.5 0.3 1.2 72;k130 mg28 zn0.9 se25
 Pane arabo;70;pita|naan|pane pita;8.5 54 2 2.5 1.5 0.3 1.1 68;k120 mg26 zn0.8 se20

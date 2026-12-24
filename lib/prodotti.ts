@@ -2,7 +2,7 @@ import "server-only";
 import righe from "../data/prodotti.json";
 import { normalizza, PER_NOME } from "./foods";
 import { EMPTY, type Nutrients, sanitize } from "./nutrients";
-import type { Prodotto } from "./pasto";
+import type { Prodotto } from "./piatto";
 
 /**
  * Prodotti confezionati più scansionati in Italia, da Open Food Facts (licenza ODbL).
