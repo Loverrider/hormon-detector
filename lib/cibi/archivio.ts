@@ -129,7 +129,7 @@ function composti(base: Map<string, Food>): Food[] {
       continue;
     }
     const [nome, p, altri, regione, ricetta] = riga.split(";");
-    const porzione = Number(p);
+    const [porzione, pezzo = porzione] = p.split("/").map(Number);
     const voci = ricetta.split(", ").map((i) => {
       const [, ingrediente, grammi] = i.match(/^(.+) ([\d.]+)$/)!;
       const food = base.get(ingrediente);
@@ -145,7 +145,7 @@ function composti(base: Map<string, Food>): Food[] {
     const primo = voci[0];
     const aCrudo = categoria === "primi" && primo.grammi >= 80 && PRIMI_A_CRUDO.test(primo.food.nome);
     out.push({
-      id: breve(nome), nome, categoria, porzione, pezzo: porzione, alias: nomi(nome, altri), per100,
+      id: breve(nome), nome, categoria, porzione, pezzo, alias: nomi(nome, altri), per100,
       ingredienti: voci.map((v) => v.food.nome),
       ...(regione && { regione }),
       ...(aCrudo && { resa: porzione / primo.grammi }),

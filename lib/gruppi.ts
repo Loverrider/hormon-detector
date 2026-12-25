@@ -1,6 +1,6 @@
 import { type Categoria, CATEGORIE, FOODS } from "./foods";
 
-/** I 664 cibi in nove gruppi: quelli che si sfogliano. Le categorie fini restano come filtro dentro al gruppo. */
+/** Tutti i cibi dell'archivio in nove gruppi: quelli che si sfogliano. Le categorie fini restano come filtro dentro al gruppo. */
 export const GRUPPI = {
   carboidrati: { nome: "Carboidrati e cereali", esempi: "Pasta, riso, pane, patate", categorie: ["cereali", "tuberi"] },
   proteine: { nome: "Proteine", esempi: "Carne, pesce, uova, legumi", categorie: ["carne", "pesce", "uova", "legumi", "salumi"] },

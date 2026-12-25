@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORIE, daVoci, FOODS, leggiTesto, normalizza, suggerisci } from "./foods";
+import { analizza } from "./engine";
+import { CATEGORIE, daVoci, FOODS, leggiTesto, normalizza, PER_NOME, riconosci, somma, suggerisci } from "./foods";
 import { HORMONES } from "./content";
 
 const leggi = (t: string) => leggiTesto(t)?.voci.map((v) => `${v.nome} ${v.grammi}`).join(" · ") ?? null;
@@ -95,6 +96,87 @@ describe("lettura di un pasto", () => {
     expect(suggerisci("carb")[0].nome).toBe("Pasta alla carbonara");
     expect(suggerisci("orecc").map((f) => f.nome)).toContain("Orecchiette alle cime di rapa");
     expect(suggerisci("x")).toEqual([]);
+  });
+});
+
+describe("varianti casalinghe", () => {
+  it.each([
+    ["crostata casalinga", "Crostata casalinga 100"],
+    ["crostata fatta in casa", "Crostata casalinga 100"],
+    ["crostata alla marmellata fatta in casa", "Crostata casalinga 100"],
+    ["crostata della nonna", "Crostata casalinga 100"],
+    ["una fetta di crostata casalinga", "Crostata casalinga 100"],
+    ["crostata casalinga 80 g", "Crostata casalinga 80"],
+    ["pizza margherita fatta in casa", "Pizza fatta in casa 330"],
+    ["2 biscotti fatti in casa", "Biscotti fatti in casa 30"],
+    ["3 biscotti frollini fatti in casa", "Biscotti fatti in casa 45"],
+    ["torta di mele della nonna", "Torta di mele casalinga 120"],
+    ["hamburger fatto in casa", "Hamburger fatto in casa 240"],
+    ["pasta con pesto fatto in casa", "Pasta al pesto fatto in casa 270"],
+    ["tè freddo fatto in casa", "Tè freddo fatto in casa 250"],
+  ])("riconosce %s", (testo, atteso) => {
+    const r = leggiTesto(testo);
+    expect(r?.voci.map((v) => `${v.nome} ${v.grammi}`).join(" · ")).toBe(atteso);
+    expect(r?.ignoti).toEqual([]);
+  });
+
+  it("lascia il cibo base senza parole ignote quando non esiste una variante casalinga", () => {
+    for (const [testo, atteso] of [
+      ["pollo fatto in casa", "Petto di pollo 150"],
+      ["2 uova fatte in casa", "Uova 110"],
+      ["salmone fatto in casa", "Salmone 150"],
+    ]) {
+      const r = leggiTesto(testo);
+      expect(r?.voci.map((v) => `${v.nome} ${v.grammi}`).join(" · "), testo).toBe(atteso);
+      expect(r?.ignoti, testo).toEqual([]);
+    }
+  });
+
+  it("riconosci() mappa anche i nomi casalinghi restituiti dall'AI", () => {
+    expect(riconosci("Crostata casalinga")?.nome).toBe("Crostata casalinga");
+    expect(riconosci("Crostata fatta in casa")?.nome).toBe("Crostata casalinga");
+    expect(riconosci("Pizza margherita fatta in casa")?.nome).toBe("Pizza fatta in casa");
+    expect(riconosci("Biscotti della nonna")?.nome).toBe("Biscotti fatti in casa");
+  });
+
+  it("ogni variante casalinga ha upf 0 e ottiene un voto migliore dell'equivalente industriale nel motore", () => {
+    const casalinghi = FOODS.filter((f) => /\b(casaling[oaie]|fatt[oaie] in casa)\b/i.test(f.nome));
+    expect(casalinghi.length).toBeGreaterThanOrEqual(45);
+    for (const f of casalinghi) {
+      expect(f.per100.upf, f.nome).toBe(0);
+      expect(f.ingredienti?.length ?? 0, f.nome).toBeGreaterThan(0);
+    }
+    const voto = (nome: string) => {
+      const f = PER_NOME.get(nome)!;
+      return analizza(somma([{ food: f, grammi: f.porzione }]), "merenda").punteggio;
+    };
+    const coppie: [string, string][] = [
+      ["Crostata", "Crostata casalinga"],
+      ["Merendina", "Crostata casalinga"],
+      ["Crostata casalinga", "Crostata casalinga integrale"],
+      ["Biscotti", "Biscotti fatti in casa"],
+      ["Torta", "Torta allo yogurt casalinga"],
+      ["Torta di mele", "Torta di mele casalinga"],
+      ["Muffin", "Muffin fatti in casa"],
+      ["Pancake", "Pancake fatti in casa"],
+      ["Gelato", "Gelato fatto in casa"],
+      ["Nutella", "Crema di nocciole fatta in casa"],
+      ["Granola", "Granola fatta in casa"],
+      ["Yogurt alla frutta", "Yogurt alla frutta fatto in casa"],
+      ["Pizza margherita", "Pizza fatta in casa"],
+      ["Panino con hamburger", "Hamburger fatto in casa"],
+      ["Pollo fritto", "Nuggets di pollo fatti in casa"],
+      ["Bastoncini di pesce", "Bastoncini di pesce fatti in casa"],
+      ["Burger vegetale", "Burger vegetale fatto in casa"],
+      ["Patatine fritte", "Patatine al forno fatte in casa"],
+      ["Pesto", "Pesto fatto in casa"],
+      ["Maionese", "Maionese fatta in casa"],
+      ["Brodo", "Brodo fatto in casa"],
+      ["Tè freddo", "Tè freddo fatto in casa"],
+    ];
+    for (const [industriale, casa] of coppie) {
+      expect(voto(casa), `${casa} > ${industriale}`).toBeGreaterThan(voto(industriale));
+    }
   });
 });
 

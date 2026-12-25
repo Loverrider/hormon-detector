@@ -45,6 +45,7 @@ Pasta di farro;80;pasta di grano saraceno|pasta di kamut|pizzoccheri secchi;14 6
 Tortellini;130;cappelletti|agnolotti|tortelli|agnolini|anolini|culurgiones|tortelloni;13 41 2 2.5 8 3.5 1.2 48;k170 mg25 zn1.5 se18 dp3
 Ravioli;160;ravioli ricotta e spinaci|ravioli di magro|mezzelune;10 34 2 2.5 6 3.2 0.9 48;k150 mg22 zn1.1 se14 dp4
 Farina bianca;50;farina|farina 00|farina 0|semola|semolino;10.5 74 1 2.2 1 0.2 0.01 70;k120 mg20 zn0.7 se15
+Farina integrale;50;farina di grano integrale|farina tipo 1|farina tipo 2|farina semi-integrale;12 63 1.5 9.5 2 0.4 0.01 45;k360 mg120 zn2.6 se35
 Riso soffiato;30;;6.5 86 1 1.2 0.8 0.2 0.8 85;k100 mg25 zn1 upf0.6
 Crusca;10;crusca d'avena|crusca di avena|crusca di frumento;16 26 2 35 6 1.1 0.02 40;k1180 mg450 zn5 se30
 Pane di segale;70;pane nero;7.5 43 3 7 1.5 0.2 1.3 55;k220 mg50 zn1.2 se18

@@ -12,14 +12,29 @@ import { RigaCibo } from "./riga-cibo";
 import { GroupedList } from "./ui/grouped-list";
 
 /** Ricerca istantanea nel catalogo. Finché è vuota lascia il posto ai gruppi da sfogliare. */
-export function CercaCibi({ taratura, quanti, children }: { taratura: Taratura; quanti: number; children: ReactNode }) {
+export function CercaCibi({
+  taratura,
+  quanti,
+  totProdotti,
+  children,
+}: {
+  taratura: Taratura;
+  quanti: number;
+  totProdotti: number;
+  children: ReactNode;
+}) {
   const [testo, setTesto] = useState("");
   const cerca = useDeferredValue(testo).trim();
   const cibi = useMemo(() => suggerisci(cerca, 12).map((f) => ({ f, voto: votoCibo(f, taratura) })), [cerca, taratura]);
-  const prodotti = useProdotti(cerca);
+  const prodotti = useProdotti(cerca, 16);
   return (
     <div className="grid grid-cols-1 gap-6">
-      <CampoCerca testo={testo} setTesto={setTesto} etichetta="Cerca un cibo" placeholder={`Cerca fra ${quanti} cibi e piatti`} />
+      <CampoCerca
+        testo={testo}
+        setTesto={setTesto}
+        etichetta="Cerca un cibo o una marca"
+        placeholder={`Cerca fra ${quanti.toLocaleString("it-IT")} cibi e ${totProdotti.toLocaleString("it-IT")} prodotti`}
+      />
       {cerca.length < 2 ? (
         children
       ) : (

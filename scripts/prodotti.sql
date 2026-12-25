@@ -1,10 +1,21 @@
 -- Prodotti confezionati dal dataset ufficiale di Open Food Facts (licenza ODbL 1.0).
 -- Si lancia con DuckDB e scrive prodotti.jsonl, che poi scripts/prodotti.mjs pulisce.
--- Attenzione: legge da internet qualche centinaio di MB. Meglio non da telefono.
+-- Suggerimento: per evitare rate-limit HTTP, scarica prima il file in locale (o passa HF_TOKEN).
+-- In alternativa usa il dump CSV ufficiale S3 (en.openfoodfacts.org.products.csv.gz).
 create table it as
   select file_row_number r, code, lang, scans_n
   from read_parquet('https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/food.parquet', file_row_number = true)
-  where list_contains(countries_tags, 'en:italy') and scans_n >= 5;
+  where list_contains(countries_tags, 'en:italy')
+    and (
+      scans_n >= 2
+      or (
+        scans_n >= 1
+        and regexp_matches(
+          lower(coalesce(brands, '')),
+          '(esselunga|conad|coop|carrefour|eurospin|lidl|aldi|\bmd\b|pam|despar|selex|consilia|penny|bennet|dec[oò]|tigros|todis|crai|sigma|iper|milbona|italiamo|alesto|vemondo|crownfield|chef select|dolciando|tre mulini|amo essere|pascoli italiani|delizie dal sole|vivi verde|fior fiore|bene\.?s[iì]|verso natura|sapori|mulino bianco|barilla|rummo|de cecco|la molisana|ferrero|kinder|granarolo|parmalat|zymil|galbani|fage|m[uü]ller|danone|yomo|alpro|valsoia|rio mare|findus|orogel|amadori|\baia\b|rovagnati|beretta|negroni|citterio|pavesi|saiwa|misura|galbusera|loacker|riso scotti|mutti|cirio|buitoni|cameo|san carlo|amica chips|san benedetto|estath[eé])'
+        )
+      )
+    );
 
 copy (
   select p.code, i.lang, i.scans_n scansioni, p.product_name nomi, p.brands marche, p.categories_tags categorie,

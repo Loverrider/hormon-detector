@@ -28,7 +28,7 @@ const LEGAMI = insieme("di al con e in");
 const ARTICOLI = insieme("il lo la i gli le l' un'");
 /** Parole che accompagnano il cibo senza cambiarlo. */
 const NEUTRE = insieme(
-  "per su sul sulla piu poi anche circa tipo stile casa casalingo casalinga fatto fatta fatti fatte mangiato bevuto ho mangiata preso " +
+  "per su sul sulla piu poi anche circa tipo stile casa casalingo casalinga casalinghi casalinghe casereccio casereccia caserecci caserecce fatto fatta fatti fatte mangiato bevuto ho mangiata preso " +
     "griglia forno piastra padella vapore ferri brace spiedo microonde friggitrice aria cartoccio pentola cotto cotta cotti cotte " +
     "crudo cruda crudi crude lesso lessa lessi lesse bollito bollita bolliti bollite arrosto grigliato grigliata grigliati grigliate " +
     "saltato saltata saltati saltate ripassato ripassata ripassati ripassate condito condita conditi condite scondito scondita tostato tostata tostati tostate " +
@@ -182,6 +182,72 @@ const GUSTI = /^(Gelato|Sorbetto|Semifreddo|Ghiacciolo|Frullato|Frappè|Succo|Yo
 const CONTORNI = /^(Insalata|Verdure miste|Patate|Minestrone)/;
 const ZUPPE = insieme("vellutata crema zuppa minestra passato");
 
+/** Quando dopo un cibo base compare "casalingo / fatto in casa / della nonna", passa alla variante fatta in casa. */
+const CASALINGHI: Record<string, string> = {
+  Crostata: "Crostata casalinga",
+  Biscotti: "Biscotti fatti in casa",
+  Cookies: "Biscotti fatti in casa",
+  "Torta di mele": "Torta di mele casalinga",
+  Torta: "Torta allo yogurt casalinga",
+  "Torta paradiso": "Torta allo yogurt casalinga",
+  "Torta al cioccolato": "Torta al cioccolato casalinga",
+  Muffin: "Muffin fatti in casa",
+  Ciambella: "Ciambellone fatto in casa",
+  Pancake: "Pancake fatti in casa",
+  Crêpe: "Crêpe fatte in casa",
+  Brownie: "Brownie fatti in casa",
+  Tiramisù: "Tiramisù fatto in casa",
+  Gelato: "Gelato fatto in casa",
+  Marmellata: "Marmellata fatta in casa",
+  Nutella: "Crema di nocciole fatta in casa",
+  "Crema al cioccolato": "Crema di nocciole fatta in casa",
+  "Barretta ai cereali": "Barrette d'avena fatte in casa",
+  Granola: "Granola fatta in casa",
+  "Yogurt alla frutta": "Yogurt alla frutta fatto in casa",
+  "Pane bianco": "Pane fatto in casa",
+  "Pane di semola": "Pane fatto in casa",
+  "Pane integrale": "Pane integrale fatto in casa",
+  Focaccia: "Focaccia fatta in casa",
+  Piadina: "Piadina fatta in casa",
+  Cracker: "Cracker fatti in casa",
+  Grissini: "Grissini fatti in casa",
+  Taralli: "Taralli fatti in casa",
+  Gnocchi: "Gnocchi fatti in casa",
+  "Pasta all'uovo": "Pasta fresca fatta in casa",
+  "Pizza margherita": "Pizza fatta in casa",
+  "Purè di patate": "Purè fatto in casa",
+  Lasagne: "Lasagne fatte in casa",
+  "Pasta al pesto": "Pasta al pesto fatto in casa",
+  "Panino con hamburger": "Hamburger fatto in casa",
+  Cotoletta: "Cotoletta fatta in casa",
+  "Pollo fritto": "Nuggets di pollo fatti in casa",
+  "Bastoncini di pesce": "Bastoncini di pesce fatti in casa",
+  "Burger vegetale": "Burger vegetale fatto in casa",
+  Hummus: "Hummus fatto in casa",
+  Pesto: "Pesto fatto in casa",
+  Maionese: "Maionese fatta in casa",
+  Besciamella: "Besciamella fatta in casa",
+  Brodo: "Brodo fatto in casa",
+  Ketchup: "Ketchup fatto in casa",
+  "Tè freddo": "Tè freddo fatto in casa",
+  "Tè alla pesca": "Tè freddo fatto in casa",
+  "Cioccolata calda": "Cioccolata calda fatta in casa",
+};
+const PAROLA_CASALINGO = insieme("casalingo casalinga casalinghi casalinghe casereccio casereccia caserecci caserecce");
+const PAROLA_FATTO = insieme("fatto fatta fatti fatte");
+const PAROLA_NONNA = insieme("casa nonna mamma");
+
+/** Quanti token da `i` formano un'espressione "casalingo / fatto in casa / della nonna". */
+function codaCasalinga(tok: Tok[], i: number, fine: number): number {
+  const p = (k: number) => (k < fine && tok[k]?.tipo === "parola" ? tok[k].t : undefined);
+  const t0 = p(i);
+  if (!t0) return 0;
+  if (PAROLA_CASALINGO.has(t0)) return 1;
+  if (PAROLA_FATTO.has(t0) && (p(i + 1) === "in" || p(i + 1) === "al") && p(i + 2) === "casa") return 3;
+  if (t0 === "di" && PAROLA_NONNA.has(p(i + 1) ?? "")) return 2;
+  return 0;
+}
+
 type Trovato = {
   food: Food;
   da: number;
@@ -256,6 +322,21 @@ export function leggiTesto(testo: string): Lettura | null {
     if (x.a - x.da === 1 && NEUTRE.has(x.parola) && p.a === x.da && !PANI.test(p.food.nome)) trovati.splice(i, 1);
   }
   if (trovati.length === 0) return null;
+
+  // "pizza margherita fatta in casa", "crostata alla marmellata della nonna": passa alla variante casalinga.
+  trovati.forEach((x, n) => {
+    const nomeCasalingo = CASALINGHI[x.food.nome];
+    if (!nomeCasalingo) return;
+    const fine = trovati[n + 1]?.da ?? tok.length;
+    const passi = codaCasalinga(tok, x.a, fine);
+    if (passi > 0) {
+      const variante = PER_NOME.get(nomeCasalingo);
+      if (variante) {
+        x.food = variante;
+        x.a += passi;
+      }
+    }
+  });
 
   // 2. Le quantità scritte accanto.
   const usati = new Set<number>();
@@ -503,8 +584,20 @@ export function daVoci(voci: Voce[]): { voci: Voce[]; nutrienti: Nutrients } {
 }
 
 /** Il cibo che si chiama proprio così, articoli e plurali a parte. Per gli ingredienti che scrive l'AI. */
-export const riconosci = (nome: string): Food | undefined =>
-  PER_NOME.get(nome) ?? cerca(spezza(nome).filter((x) => x.tipo === "parola").map((x) => x.t));
+export function riconosci(nome: string): Food | undefined {
+  const diretto = PER_NOME.get(nome);
+  if (diretto) return diretto;
+  const tok = spezza(nome).filter((x) => x.tipo === "parola");
+  const trovato = cerca(tok.map((x) => x.t));
+  if (trovato) return trovato;
+  for (let len = tok.length - 1; len >= 1; len--) {
+    const base = cerca(tok.slice(0, len).map((x) => x.t));
+    if (!base) continue;
+    const nomeCasalingo = CASALINGHI[base.nome];
+    if (nomeCasalingo && codaCasalinga(tok, len, tok.length) === tok.length - len) return PER_NOME.get(nomeCasalingo);
+  }
+  return undefined;
+}
 
 /** Suggerimenti mentre si scrive: prima chi comincia così, poi chi lo contiene. */
 export function suggerisci(testo: string, quanti = 6): Food[] {

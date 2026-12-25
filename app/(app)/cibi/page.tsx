@@ -7,6 +7,7 @@ import { nomeGiorno, ora, spostaGiorno } from "@/lib/date";
 import { FOODS } from "@/lib/foods";
 import { cibiDi, type Gruppo, GRUPPI } from "@/lib/gruppi";
 import { conteggi, oggi, pastiFra } from "@/lib/pasti";
+import { N_PRODOTTI } from "@/lib/prodotti";
 import { SLOT, slotDaOra } from "@/lib/slot";
 import { profilo, richiediUtente } from "@/lib/supabase";
 
@@ -29,7 +30,7 @@ export default async function PaginaCibi() {
           <Oggi data={data} pasti={pasti} prossimo={vuota} primaVolta={n.pasti === 0} />
         </div>
         <div className="min-w-0">
-          <CercaCibi taratura={{ sesso: p.sesso, zone: p.zone, eta: p.eta }} quanti={FOODS.length}>
+          <CercaCibi taratura={{ sesso: p.sesso, zone: p.zone, eta: p.eta }} quanti={FOODS.length} totProdotti={N_PRODOTTI}>
             <GroupedList titolo="Sfoglia per gruppo">
               {(Object.keys(GRUPPI) as Gruppo[]).map((k) => (
                 <ListRow key={k} href={`/cibi/gruppo/${k}`} titolo={GRUPPI[k].nome} sotto={GRUPPI[k].esempi} valore={cibiDi(k).length} />

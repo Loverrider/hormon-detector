@@ -9,7 +9,7 @@ type Unita = { uno: string; piu: string; grammi: number; passo: number; segno: S
 
 const PANE = /^(Pane (?!arabo|carasau|fritto|azzimo|e |burro)|Pancarré)/;
 const FRUTTI = /^(Banana|Mela$|Arancia|Kiwi|Datteri|Pera$|Fichi|Pesca$|Albicocche|Prugne|Cachi|Mandarini|Pompelmo|Mango)/;
-const A_FETTE = /^(Torta|Crostata|Panettone|Pandoro|Cassata|Pastiera|Cheesecake|Tiramisù|Millefoglie|Semifreddo)/;
+const A_FETTE = /^(Torta|Crostata|Panettone|Pandoro|Cassata|Pastiera|Cheesecake|Tiramisù|Millefoglie|Semifreddo|Plumcake|Ciambellone)/;
 const A_PEZZI = /^(Cornetto|Muffin|Ciambella|Cannolo|Sfogliatella|Babà|Zeppola|Merendina|Brownie|Maritozzo|Ghiacciolo|Barretta|Waffle)/;
 const A_PIATTI = new Set<Categoria>(["cereali", "tuberi", "legumi", "verdura", "contorni", "primi", "minestre", "etnico"]);
 const AMIDI = new Set<Categoria>(["cereali", "tuberi", "primi"]);
@@ -22,7 +22,7 @@ function unita({ nome, categoria, porzione, pezzo }: Misurabile): Unita {
   if (nome === "Tuorlo") return u("tuorlo", "tuorli", pezzo, "pezzo");
   if (nome === "Zucchero") return u("bustina", "bustine", 5, "bustina");
   if (nome === "Sale") return u("pizzico", "pizzichi", 0.5, "cucchiaino");
-  if (/^(Miele|Marmellata|Nutella|Crema al cioccolato|Semi|Burro di arachidi|Salsa di soia)/.test(nome)) return u("cucchiaio", "cucchiai", porzione, "cucchiaio");
+  if (/^(Miele|Marmellata|Nutella|Crema al cioccolato|Crema di nocciole|Semi|Burro di arachidi|Salsa di soia)/.test(nome)) return u("cucchiaio", "cucchiai", porzione, "cucchiaio");
   if (nome === "Sottilette") return u("fetta", "fette", pezzo, "fetta");
   if (/^(Whey|Proteine vegane)/.test(nome)) return u("misurino", "misurini", 30, "cucchiaio");
   if (categoria === "grassi") return u("cucchiaio", "cucchiai", 10, "cucchiaio", 0.5);
@@ -46,7 +46,7 @@ function unita({ nome, categoria, porzione, pezzo }: Misurabile): Unita {
   if (nome === "Mozzarella" || nome === "Mozzarella di bufala" || nome === "Burrata") return u("intera", "intere", porzione, "pezzo", 0.5);
   if (categoria === "pizza" && porzione >= 300) return u("pizza", "pizze", porzione, "piatto", 0.25);
   if (nome === "Pizza al taglio") return u("trancio", "tranci", porzione, "fetta", 0.5);
-  if (/^(Panino|Hot dog|Toast|Piadina|Trapizzino)/.test(nome)) return u(nome === "Toast prosciutto e formaggio" ? "toast" : "intero", nome === "Toast prosciutto e formaggio" ? "toast" : "interi", porzione, "pezzo", 0.5);
+  if (/^(Panino|Hamburger|Hot dog|Toast|Piadina|Trapizzino)/.test(nome)) return u(nome === "Toast prosciutto e formaggio" ? "toast" : "intero", nome === "Toast prosciutto e formaggio" ? "toast" : "interi", porzione, "pezzo", 0.5);
   if (categoria === "dolci" && A_FETTE.test(nome)) return u("fetta", "fette", porzione, "fetta", 0.5);
   if (categoria === "dolci" && A_PEZZI.test(nome)) return u("pezzo", "pezzi", porzione, "pezzo");
   if (pezzo > 0 && pezzo < porzione) return u("pezzo", "pezzi", pezzo, "pezzo");

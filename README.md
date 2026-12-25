@@ -6,7 +6,7 @@ Next.js 16, Supabase (login e database), Claude tramite Vercel AI Gateway.
 
 ## Come funziona
 
-1. **Lettura.** Prima si prova con l'archivio: 664 cibi e piatti italiani con circa 3.000 nomi (`lib/cibi/`) e 4.213 prodotti confezionati (`data/prodotti.json`). L'AI (`lib/ai.ts`) serve solo per le foto e per le parole che l'archivio non conosce; se non risponde, si va avanti con quello che l'archivio ha capito. Le quantità inserite a mano vincono sempre.
+1. **Lettura.** Prima si prova con l'archivio: 718 cibi e piatti italiani con oltre 3.300 nomi (`lib/cibi/`) e 25.094 prodotti confezionati (`data/prodotti.json`). L'AI (`lib/ai.ts`) serve solo per le foto e per le parole che l'archivio non conosce; se non risponde, si va avanti con quello che l'archivio ha capito. Le quantità inserite a mano vincono sempre.
 2. **Calcolo.** `lib/engine.ts` ricava ormoni, effetti e punteggio dai nutrienti. È deterministico, gira anche nel browser (porzioni e simulazioni) e ha i suoi test.
 3. **Testi e fonti.** `lib/content.ts` contiene schede, limiti delle prove e studi.
 

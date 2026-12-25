@@ -243,4 +243,67 @@ Porridge con frutta;330;porridge con banana|porridge banana e mirtilli|avena e l
 French toast;170;pane fritto con uovo|pain perdu;;Pane all'olio 75, Uova 50, Latte intero 40, Burro 8, Miele 12
 Ricotta e miele;135;ricotta con miele|ricotta miele e noci;;Ricotta 110, Miele 15, Noci 10
 Granita con brioche;270;granita e brioche|brioche con gelato|brioche col tuppo con gelato|gelato con brioche;Sicilia;Ghiacciolo 180, Cornetto 90
+Granola fatta in casa;45;granola casalinga|muesli fatto in casa|muesli casalingo;;Avena 26, Mandorle 6, Noci 5, Semi di zucca 4, Olio d'oliva 3, Miele 3
+Yogurt alla frutta fatto in casa;175;yogurt con frutta fatto in casa|yogurt alla frutta casalingo|yogurt con fragole fatto in casa;;Yogurt greco 125, Fragole 50
+@dolci
+Crostata casalinga;100;crostata fatta in casa|crostata di casa|crostata della nonna|crostata della mamma|crostata di marmellata casalinga|crostata di marmellata fatta in casa|crostata alla marmellata casalinga|crostata alla marmellata fatta in casa|crostata di frutta casalinga|crostata di frutta fatta in casa;;Farina bianca 22, Farina integrale 18, Olio d'oliva 10, Uova 14, Albicocche 50, Zucchero 7, Limone 2
+Crostata casalinga integrale;100;crostata integrale casalinga|crostata integrale fatta in casa|crostata fatta in casa integrale|crostata fit fatta in casa|crostata leggera fatta in casa;;Farina integrale 32, Avena 8, Olio d'oliva 9, Uova 15, Albicocche 55, Miele 4, Limone 2
+Biscotti fatti in casa;45/15;biscotti casalinghi|biscotto fatto in casa|biscotti della nonna|frollini fatti in casa|frollini casalinghi;;Farina bianca 16, Farina integrale 14, Olio d'oliva 7, Uova 8, Zucchero 4, Limone 1
+Biscotti d'avena fatti in casa;45/15;biscotti di avena fatti in casa|biscotti avena fatti in casa|biscotti integrali fatti in casa|biscotti fit fatti in casa;;Avena 22, Banana 20, Mandorle 6, Cioccolato fondente 4, Olio d'oliva 2
+Torta di mele casalinga;120;torta di mele fatta in casa|torta alle mele fatta in casa|torta di mele della nonna|torta di mele di casa;;Mela 65, Farina bianca 18, Farina integrale 14, Uova 16, Yogurt bianco 18, Olio d'oliva 7, Zucchero 7, Limone 3
+Torta allo yogurt casalinga;100;torta allo yogurt fatta in casa|torta casalinga|torta fatta in casa|torta della nonna fatta in casa|torta della mamma|torta soffice fatta in casa|torta margherita fatta in casa|torta paradiso fatta in casa;;Farina bianca 20, Farina integrale 16, Yogurt bianco 28, Uova 18, Olio d'oliva 8, Zucchero 8, Limone 2
+Torta al cioccolato casalinga;100;torta al cioccolato fatta in casa|torta al cacao fatta in casa|torta caprese fatta in casa;;Cioccolato fondente 18, Uova 22, Farina integrale 16, Farina bianca 10, Mandorle 8, Olio d'oliva 7, Zucchero 6, Latte intero 15
+Torta di carote casalinga;100;torta di carote fatta in casa|torta alle carote fatta in casa|camille fatte in casa;;Carote 38, Farina integrale 22, Mandorle 12, Uova 18, Olio d'oliva 7, Zucchero 6, Arancia 10
+Plumcake fatto in casa;80;plumcake casalingo|plum cake fatto in casa|plumcake allo yogurt fatto in casa;;Farina bianca 16, Farina integrale 14, Yogurt bianco 24, Uova 14, Olio d'oliva 6, Zucchero 6, Limone 2
+Muffin fatti in casa;75/75;muffin casalinghi|muffin fatto in casa|muffin ai mirtilli fatti in casa;;Farina bianca 14, Farina integrale 14, Yogurt bianco 18, Uova 12, Mirtilli 20, Olio d'oliva 5, Zucchero 5
+Ciambellone fatto in casa;90;ciambellone casalingo|ciambella fatta in casa|ciambella casalinga|ciambellone della nonna;;Farina bianca 20, Farina integrale 14, Uova 16, Latte intero 18, Olio d'oliva 7, Zucchero 7, Limone 2
+Pancake fatti in casa;120/40;pancakes fatti in casa|pancake casalinghi|pancake fatto in casa|pancake all'avena fatti in casa;;Avena 35, Uova 35, Latte intero 50, Banana 25, Olio d'oliva 3
+Crêpe fatte in casa;90/90;crepes fatte in casa|crepe fatta in casa|crepes casalinghe;;Farina integrale 15, Farina bianca 15, Uova 28, Latte intero 45, Olio d'oliva 3
+Brownie fatti in casa;60/60;brownies fatti in casa|brownie casalinghi|brownie fatto in casa;;Cioccolato fondente 16, Uova 15, Farina integrale 12, Noci 7, Olio d'oliva 6, Zucchero 5
+Tiramisù fatto in casa;120;tiramisu casalingo|tiramisu della nonna;;Ricotta 35, Mascarpone 22, Uova 18, Farina bianca 18, Caffè 22, Cioccolato fondente 5, Zucchero 6
+Gelato fatto in casa;110;gelato casalingo|gelato alla frutta fatto in casa|nice cream;;Yogurt greco 55, Fragole 40, Banana 25, Miele 4
+Marmellata fatta in casa;25;marmellata casalinga|confettura fatta in casa|confettura casalinga|composta fatta in casa;;Albicocche 42, Zucchero 3.5, Limone 2
+Crema di nocciole fatta in casa;20;crema di nocciole casalinga|nutella fatta in casa|nutella casalinga|crema spalmabile fatta in casa|crema al cioccolato fatta in casa;;Nocciole 13, Cioccolato fondente 5, Miele 2
+Barrette d'avena fatte in casa;35/35;barrette di avena fatte in casa|barretta di avena fatta in casa|barrette ai cereali fatte in casa|barrette fatte in casa|barretta fatta in casa|barrette energetiche fatte in casa;;Avena 16, Datteri 8, Mandorle 6, Semi di zucca 3, Cioccolato fondente 3
+@cereali
+Pane fatto in casa;70/35;pane casalingo|pane fatto in casa con lievito madre|pane con lievito madre;;Farina bianca 30, Farina integrale 22, Olio d'oliva 2, Sale 0.5
+Pane integrale fatto in casa;70/35;pane integrale casalingo|pane integrale con lievito madre;;Farina integrale 42, Semi di girasole 3, Olio d'oliva 1.5, Sale 0.5
+Focaccia fatta in casa;100;focaccia casalinga|schiacciata fatta in casa;;Farina bianca 38, Farina integrale 22, Olio d'oliva 9, Sale 0.9
+Piadina fatta in casa;100;piadina casalinga|piadine fatte in casa|piadina all'olio fatta in casa;;Farina bianca 35, Farina integrale 25, Olio d'oliva 7, Sale 0.7
+Cracker fatti in casa;30/10;crackers fatti in casa|cracker casalinghi|cracker ai semi fatti in casa;;Farina integrale 20, Semi di sesamo 4, Semi di lino 2, Olio d'oliva 4, Sale 0.25
+Grissini fatti in casa;30/10;grissini casalinghi|grissino fatto in casa;;Farina bianca 14, Farina integrale 12, Olio d'oliva 3, Sale 0.25
+Taralli fatti in casa;40/10;taralli casalinghi|tarallucci fatti in casa;;Farina bianca 18, Farina integrale 12, Olio d'oliva 6, Vino 4, Sale 0.35
+Gnocchi fatti in casa;180;gnocchi casalinghi|gnocchi di patate fatti in casa|gnocchi della nonna;;Patate 130, Farina bianca 38, Uova 12, Sale 0.5
+Pasta fresca fatta in casa;100;pasta fatta in casa|pasta all'uovo fatta in casa|tagliatelle fatte in casa|tagliatelle della nonna|pasta casalinga;;Pasta all'uovo 75, Uova 25
+@pizza
+Pizza fatta in casa;330;pizza casalinga|pizza margherita fatta in casa|pizza in teglia fatta in casa|pizza margherita casalinga;;Farina bianca 105, Farina integrale 55, Pomodori 90, Mozzarella 80, Olio d'oliva 9, Sale 1.6
+Pizza integrale fatta in casa;330;pizza integrale casalinga|pizza fatta in casa integrale;;Farina integrale 150, Pomodori 95, Mozzarella 80, Olio d'oliva 9, Sale 1.5
+@tuberi
+Patatine al forno fatte in casa;180;patatine fatte in casa|patate al forno fatte in casa|patatine casalinghe|chips di patate fatte in casa|patatine in friggitrice ad aria;;Patate 200, Olio d'oliva 7, Sale 0.5
+Purè fatto in casa;200;pure di patate fatto in casa|pure casalingo|purea fatta in casa;;Patate 160, Latte intero 45, Olio d'oliva 4, Sale 0.4
+@primi
+Lasagne fatte in casa;300;lasagne casalinghe|lasagna fatta in casa|lasagne della nonna|pasta al forno fatta in casa;;Pasta all'uovo 60, Macinato di manzo 65, Pomodori 85, Latte intero 75, Farina bianca 6, Olio d'oliva 7, Parmigiano 14, Carote 15, Cipolla 10, Sale 1
+Pasta al pesto fatto in casa;270;pasta al pesto casalingo|pasta con pesto fatto in casa|trofie al pesto fatto in casa|linguine al pesto fatto in casa;;Pasta 90, Olio d'oliva 16, Pinoli 7, Parmigiano 12, Pecorino 3, Aglio 1, Spezie ed erbe 8, Sale 0.7
+@panini
+Hamburger fatto in casa;240;hamburger casalingo|panino con hamburger fatto in casa|burger fatto in casa|cheeseburger fatto in casa;;Pane ai cereali 75, Macinato di manzo 120, Insalata 20, Pomodori 30, Olio d'oliva 4, Sale 0.6
+@secondi
+Polpette fatte in casa;200/40;polpette casalinghe|polpette della nonna|polpette al sugo fatte in casa;;Macinato di manzo 130, Uova 20, Pane integrale 20, Parmigiano 12, Pomodori 40, Olio d'oliva 6, Sale 0.7
+Cotoletta fatta in casa;160;cotoletta casalinga|cotoletta di pollo fatta in casa|cotoletta al forno fatta in casa;;Petto di pollo 125, Uova 18, Pane integrale 20, Olio d'oliva 6, Limone 5, Sale 0.5
+Nuggets di pollo fatti in casa;160/25;nuggets fatti in casa|pepite di pollo fatte in casa|pollo impanato fatto in casa|bastoncini di pollo fatti in casa|cordon bleu fatto in casa;;Petto di pollo 125, Uova 16, Avena 18, Olio d'oliva 5, Sale 0.5
+Bastoncini di pesce fatti in casa;160/32;bastoncini di pesce casalinghi|filetti di pesce impanati fatti in casa|pesce impanato fatto in casa;;Merluzzo 130, Uova 16, Pane integrale 20, Olio d'oliva 6, Limone 5, Sale 0.5
+@legumi
+Burger vegetale fatto in casa;120;burger vegetale casalingo|burger vegano fatto in casa|hamburger vegetale fatto in casa|polpette vegetali fatte in casa|burger di ceci fatto in casa|burger di lenticchie fatto in casa;;Ceci 75, Lenticchie 35, Avena 15, Carote 20, Olio d'oliva 5, Sale 0.4
+Hummus fatto in casa;60;hummus casalingo|hummus di ceci fatto in casa;;Ceci 45, Tahina 8, Olio d'oliva 6, Limone 6, Aglio 1, Sale 0.25
+@salse
+Pesto fatto in casa;40;pesto casalingo|pesto alla genovese fatto in casa|pesto di basilico fatto in casa;;Olio d'oliva 16, Pinoli 6, Parmigiano 7, Pecorino 3, Aglio 1, Spezie ed erbe 8, Sale 0.15
+Maionese fatta in casa;20;maionese casalinga;;Olio d'oliva 15, Tuorlo 4, Limone 2, Sale 0.1
+Besciamella fatta in casa;60;besciamella casalinga;;Latte intero 55, Farina integrale 4, Olio d'oliva 3, Sale 0.15
+Brodo fatto in casa;250;brodo casalingo|brodo vegetale fatto in casa|brodo di carne fatto in casa|brodo di pollo fatto in casa;;Carote 30, Sedano 20, Cipolla 20, Petto di pollo 15, Sale 0.4
+Sugo al pomodoro fatto in casa;100;sugo fatto in casa|sugo casalingo|salsa di pomodoro fatta in casa|passata fatta in casa|sugo al pomodoro casalingo;;Pomodori 115, Olio d'oliva 6, Cipolla 10, Sale 0.35
+Ragù fatto in casa;100;ragu casalingo|ragu alla bolognese fatto in casa|ragu della nonna;;Macinato di manzo 45, Pomodori 65, Carote 12, Cipolla 10, Sedano 8, Olio d'oliva 5, Vino 8, Sale 0.45
+Ketchup fatto in casa;20;ketchup casalingo|salsa barbecue fatta in casa;;Pomodori 40, Aceto 3, Miele 1.5, Cipolla 4, Sale 0.15
+@bevande
+Tè freddo fatto in casa;250;te freddo casalingo|the freddo fatto in casa|te freddo alla pesca fatto in casa|te freddo al limone fatto in casa;;Tè 220, Pesca 30, Limone 10
+Limonata fatta in casa;250;limonata casalinga|aranciata fatta in casa;;Acqua 215, Limone 35, Miele 2
+Cioccolata calda fatta in casa;200;cioccolata calda casalinga|cioccolata in tazza fatta in casa;;Latte intero 185, Cioccolato fondente 16, Miele 3
 `;
